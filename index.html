@@ -401,30 +401,40 @@
       color: var(--text-primary);
     }
 
-    .kpi-editable {
-      cursor: pointer;
-      padding: 2px 6px;
-      margin-left: -6px;
-      border-radius: 8px;
-      transition: background 0.15s;
-    }
-    .kpi-editable:hover { background: var(--indigo-50); }
-
-    .kpi-inline-input {
-      width: 140px;
-      font-size: 22px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border: 2px solid var(--indigo-600);
-      border-radius: 8px;
-      outline: none;
-      color: var(--text-primary);
-    }
-
     .kpi-foot {
       margin-top: 10px;
       font-size: 12px;
       color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .inline-edit-link {
+      border: 1px dashed var(--indigo-600);
+      background: var(--indigo-50);
+      color: var(--indigo-900);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .inline-edit-link:hover {
+      background: #DBEAFE;
+    }
+
+    .kpi-inline-input {
+      width: 90px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border: 1.5px solid var(--indigo-600);
+      border-radius: 5px;
+      outline: none;
+      color: var(--text-primary);
     }
 
     .text-emerald { color: var(--emerald-600) !important; }
@@ -649,7 +659,7 @@
     }
 
     /* =========================================
-       7. 消费明细表
+       7. 收支明细表
        ========================================= */
     .filter-bar {
       padding: 12px 20px;
@@ -663,7 +673,7 @@
 
     .search-input {
       flex: 1;
-      min-width: 160px;
+      min-width: 150px;
     }
 
     .table-wrap {
@@ -1045,7 +1055,7 @@
         </div>
         <div>
           <div class="brand-title">个人任务与云端自动记账看板</div>
-          <div class="brand-sub">零依赖离线可用 · Google Sheets 实时联动</div>
+          <div class="brand-sub">支持拍照支出 + 一句话收支 · Google Sheets 实时联动</div>
         </div>
       </div>
 
@@ -1082,7 +1092,7 @@
         <div class="sync-title-wrap">
           <span id="syncDot" class="status-dot"></span>
           <strong style="font-size:14px;">Google Sheets 云端记账同步</strong>
-          <span id="syncStatusText" class="sync-status-text">尚未绑定云端链接（当前展示马来西亚本地演示数据）</span>
+          <span id="syncStatusText" class="sync-status-text">尚未绑定云端链接（当前展示本地演示数据）</span>
         </div>
         <span id="syncChevron" style="font-size:12px;color:var(--indigo-700);font-weight:600;">收起 ▲</span>
       </div>
@@ -1092,11 +1102,11 @@
           <input id="csvUrlInput" type="url" class="input-ctrl sync-url-input" placeholder="粘贴 Google Sheets「发布到网络」的 .csv 链接 (以 output=csv 结尾)" />
           <button id="saveSyncBtn" type="button" class="btn btn-emerald">保存并同步</button>
           <button id="refreshSyncBtn" type="button" class="btn btn-outline">立即刷新</button>
-          <button id="importLocalCsvBtn" type="button" class="btn btn-outline" title="若沙盒环境限制网络请求，可直接选择导出的 CSV 文件">导入本地 CSV 文件</button>
+          <button id="importLocalCsvBtn" type="button" class="btn btn-outline" title="可直接选择导出的 CSV 文件">导入本地 CSV</button>
           <input id="localCsvFileInput" type="file" accept=".csv,text/csv" style="display:none;" />
         </div>
         <div class="sync-hint">
-          <span>支持表头：<code>Date, Merchant, Category, Amount, Currency, Notes</code>（自动忽略大小写与 BOM）</span>
+          <span>支持表头：<code>Date, Merchant, Category, Amount, Currency, Notes, Type</code>（Type 为空默认计入支出）</span>
           <span id="demoActionWrap"></span>
         </div>
       </div>
@@ -1104,18 +1114,23 @@
 
     <!-- ================= 3. 核心财务概览 (4 张 KPI 卡片) ================= -->
     <section class="kpi-grid" aria-label="核心财务概览">
-      <!-- KPI 1: 月度总收入 -->
+      <!-- KPI 1: 本月总收入 (云端动态收入 + 可选固定底薪) -->
       <div class="card kpi-card">
         <div class="kpi-top">
-          <span class="kpi-label">月度总收入</span>
-          <span class="badge badge-indigo">点击数字编辑</span>
+          <span class="kpi-label" id="incomeCardLabel">本月总收入</span>
+          <span id="incomeCountBadge" class="badge badge-emerald tabular-nums">0 笔入账</span>
         </div>
         <div class="kpi-value-row">
           <span class="kpi-curr curr-symbol">RM</span>
-          <span id="incomeDisplay" class="kpi-value kpi-editable tabular-nums" title="点击修改月度总收入">12,000</span>
-          <input id="incomeInput" type="number" min="0" step="100" class="kpi-inline-input tabular-nums" style="display:none;" />
+          <span id="totalIncomeDisplay" class="kpi-value text-emerald tabular-nums">0</span>
         </div>
-        <div class="kpi-foot">本地自动保存 · 用于计算结余与储蓄率</div>
+        <div class="kpi-foot tabular-nums" id="incomeFoot">
+          <span>入账 <strong id="cloudIncomeSub">0</strong></span>
+          <span>+</span>
+          <span>底薪</span>
+          <button id="baseIncomeBtn" type="button" class="inline-edit-link tabular-nums" title="点击修改固定底薪（若全靠记账可设为 0）">0</button>
+          <input id="baseIncomeInput" type="number" min="0" step="100" class="kpi-inline-input tabular-nums" style="display:none;" />
+        </div>
       </div>
 
       <!-- KPI 2: 本月总支出 -->
@@ -1141,7 +1156,7 @@
           <span class="kpi-curr curr-symbol">RM</span>
           <span id="balanceDisplay" class="kpi-value text-emerald tabular-nums">0</span>
         </div>
-        <div class="kpi-foot" id="balanceFoot">收入减去所选月份总支出</div>
+        <div class="kpi-foot" id="balanceFoot">总收入减去所选月份总支出</div>
       </div>
 
       <!-- KPI 4: 储蓄率 -->
@@ -1153,7 +1168,7 @@
         <div class="kpi-value-row">
           <span id="savingsRateDisplay" class="kpi-value tabular-nums">0.0%</span>
         </div>
-        <div class="kpi-foot" id="savingsFoot">结余 ÷ 月度总收入 × 100%</div>
+        <div class="kpi-foot" id="savingsFoot">结余 ÷ 本月总收入 × 100%</div>
       </div>
     </section>
 
@@ -1163,14 +1178,14 @@
       <!-- 左侧主区：财务与记账 -->
       <div class="col-stack">
 
-        <!-- 4a. 7 大 Gemini 分类预算进度与交互式 SVG 环形图 -->
+        <!-- 4a. 7 大 Gemini 分类支出预算进度与交互式 SVG 环形图 -->
         <section class="card">
           <div class="card-header">
             <div>
               <div class="card-title"><span class="title-accent"></span>7 大分类支出与预算监控</div>
-              <div class="card-sub">悬停环形图查看分类占比 · 点击右侧预算上限可直接修改</div>
+              <div class="card-sub">仅统计支出记录 · 悬停环形图查看占比 · 点击右侧上限可直接修改</div>
             </div>
-            <span class="badge badge-indigo">与 Gemini Schema 同步</span>
+            <span class="badge badge-indigo">支出预算分析</span>
           </div>
 
           <div class="analytics-body">
@@ -1189,28 +1204,42 @@
           </div>
         </section>
 
-        <!-- 4b. 消费明细表 -->
+        <!-- 4b. 收支明细账单表 -->
         <section class="card">
           <div class="card-header">
             <div>
-              <div class="card-title"><span class="title-accent"></span>消费明细账单</div>
-              <div class="card-sub">云端同步账单以 Google Sheets 为准 · 支持手动补记</div>
+              <div class="card-title"><span class="title-accent"></span>收支明细账单</div>
+              <div class="card-sub">绿色为收入入账 · 深色为消费支出 · 支持手动补记</div>
             </div>
             <button id="openManualModalBtn" type="button" class="btn btn-primary btn-sm">+ 手动补记</button>
           </div>
 
           <div class="filter-bar">
+            <select id="recordTypeFilter" class="select-ctrl" aria-label="按收支类型筛选">
+              <option value="all">全部收支</option>
+              <option value="支出">仅看支出</option>
+              <option value="收入">仅看收入</option>
+            </select>
             <select id="expenseCatFilter" class="select-ctrl" aria-label="按分类筛选">
               <option value="all">全部分类</option>
-              <option value="餐饮">餐饮</option>
-              <option value="交通">交通</option>
-              <option value="购物">购物</option>
-              <option value="日用">日用</option>
-              <option value="账单">账单</option>
-              <option value="娱乐">娱乐</option>
-              <option value="其他">其他</option>
+              <optgroup label="支出分类">
+                <option value="餐饮">餐饮</option>
+                <option value="交通">交通</option>
+                <option value="购物">购物</option>
+                <option value="日用">日用</option>
+                <option value="账单">账单</option>
+                <option value="娱乐">娱乐</option>
+                <option value="其他">其他</option>
+              </optgroup>
+              <optgroup label="收入分类">
+                <option value="佣金">佣金</option>
+                <option value="薪资">薪资</option>
+                <option value="投资分红">投资分红</option>
+                <option value="兼职外快">兼职外快</option>
+                <option value="其他收入">其他收入</option>
+              </optgroup>
             </select>
-            <input id="expenseSearchInput" type="text" class="input-ctrl search-input" placeholder="搜索商家名称或备注..." />
+            <input id="expenseSearchInput" type="text" class="input-ctrl search-input" placeholder="搜索商家、来源或备注..." />
           </div>
 
           <div class="table-wrap">
@@ -1218,9 +1247,9 @@
               <thead>
                 <tr>
                   <th>日期</th>
-                  <th>商家与备注</th>
-                  <th>分类</th>
-                  <th>来源</th>
+                  <th>商家 / 来源与备注</th>
+                  <th>类型 / 分类</th>
+                  <th>数据来源</th>
                   <th style="text-align:right;">金额</th>
                   <th style="text-align:right;">操作</th>
                 </tr>
@@ -1298,26 +1327,35 @@
     </div>
   </main>
 
-  <!-- ================= 5. 手动补记消费弹窗 ================= -->
+  <!-- ================= 5. 手动补记收支弹窗 ================= -->
   <div id="manualModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
     <div class="modal-box">
       <div class="modal-header">
-        <strong id="manualModalTitle" style="font-size:15px;">手动补记消费</strong>
+        <strong id="manualModalTitle" style="font-size:15px;">手动补记收支</strong>
         <button id="closeManualModalBtn" type="button" class="icon-btn" style="font-size:16px;">✕</button>
       </div>
       <form id="manualExpenseForm">
         <div class="modal-body">
-          <div class="form-field">
-            <label for="mDate">消费日期</label>
-            <input id="mDate" type="date" class="input-ctrl tabular-nums" required value="2026-12-20" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-field">
+              <label for="mType">记录类型</label>
+              <select id="mType" class="select-ctrl">
+                <option value="支出">支出</option>
+                <option value="收入">收入</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="mDate">交易日期</label>
+              <input id="mDate" type="date" class="input-ctrl tabular-nums" required value="2026-12-20" />
+            </div>
           </div>
           <div class="form-field">
-            <label for="mMerchant">商家 / 收款方</label>
-            <input id="mMerchant" type="text" class="input-ctrl" required placeholder="例如：Oriental Kopi / PETRONAS" />
+            <label for="mMerchant">商家 / 收入来源</label>
+            <input id="mMerchant" type="text" class="input-ctrl" required placeholder="例如：Oriental Kopi 或 额外佣金" />
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div class="form-field">
-              <label for="mCategory">消费分类</label>
+              <label for="mCategory">分类</label>
               <select id="mCategory" class="select-ctrl">
                 <option value="餐饮">餐饮</option>
                 <option value="交通">交通</option>
@@ -1335,7 +1373,7 @@
           </div>
           <div class="form-field">
             <label for="mNotes">备注（可选）</label>
-            <input id="mNotes" type="text" class="input-ctrl" placeholder="简短记录消费内容" />
+            <input id="mNotes" type="text" class="input-ctrl" placeholder="简短记录内容" />
           </div>
         </div>
         <div class="modal-footer">
@@ -1351,14 +1389,13 @@
 
   <script>
     /*
-     * 个人任务与云端自动记账看板 - 纯原生零依赖逻辑
+     * 个人任务与云端自动记账看板 v2.1 - 支持云端收入/支出动态汇总
      */
     (function () {
       'use strict';
 
       const STORAGE_KEY = 'wealth_cloud_dashboard_v2';
 
-      // 币种配置
       const CURRENCIES = {
         MYR: { symbol: 'RM', code: 'MYR' },
         SGD: { symbol: 'S$', code: 'SGD' },
@@ -1366,31 +1403,29 @@
         CNY: { symbol: '¥', code: 'CNY' }
       };
 
-      // 固定 7 大 Gemini 分类与专属配色
-      const CATEGORIES = [
-        { key: '餐饮', color: '#1E3A8A' }, // 深靛蓝
-        { key: '交通', color: '#0284C7' }, // 天青蓝
-        { key: '购物', color: '#7C3AED' }, // 紫罗兰
-        { key: '日用', color: '#059669' }, // 翠绿
-        { key: '账单', color: '#D97706' }, // 琥珀
-        { key: '娱乐', color: '#E11D48' }, // 珊瑚红
-        { key: '其他', color: '#6B7280' }  // 中性灰
+      const EXPENSE_CATEGORIES = [
+        { key: '餐饮', color: '#1E3A8A' },
+        { key: '交通', color: '#0284C7' },
+        { key: '购物', color: '#7C3AED' },
+        { key: '日用', color: '#059669' },
+        { key: '账单', color: '#D97706' },
+        { key: '娱乐', color: '#E11D48' },
+        { key: '其他', color: '#6B7280' }
       ];
-      const VALID_CAT_SET = new Set(CATEGORIES.map(c => c.key));
+      const INCOME_CATEGORIES = ['佣金', '薪资', '投资分红', '兼职外快', '其他收入'];
+      const VALID_EXPENSE_CATS = new Set(EXPENSE_CATEGORIES.map(c => c.key));
 
-      // 首次打开内置的马来西亚本地演示数据
-      const DEMO_EXPENSES = [
-        { id: 'demo-1', date: '2026-12-18', merchant: 'Oriental Kopi 华阳茶室', category: '餐饮', amount: 46.80, currency: 'MYR', notes: '早餐与咖啡', source: 'demo' },
-        { id: 'demo-2', date: '2026-12-17', merchant: 'PETRONAS 油站', category: '交通', amount: 120.00, currency: 'MYR', notes: 'RON95 加油', source: 'demo' },
-        { id: 'demo-3', date: '2026-12-15', merchant: 'Jaya Grocer', category: '日用', amount: 238.50, currency: 'MYR', notes: '生鲜蔬果与日用品', source: 'demo' },
-        { id: 'demo-4', date: '2026-12-12', merchant: 'TNB 国家能源 & Unifi', category: '账单', amount: 345.00, currency: 'MYR', notes: '12月电费与光纤宽带', source: 'demo' },
-        { id: 'demo-5', date: '2026-12-10', merchant: 'Mid Valley 影院与晚餐', category: '娱乐', amount: 165.00, currency: 'MYR', notes: '周末电影与聚餐', source: 'demo' },
-        { id: 'demo-6', date: '2026-12-08', merchant: 'Uniqlo 1 Utama', category: '购物', amount: 199.90, currency: 'MYR', notes: '日常通勤衬衫', source: 'demo' }
+      const DEMO_RECORDS = [
+        { id: 'demo-inc-1', date: '2026-12-19', merchant: '客户交易佣金', category: '佣金', amount: 3500.00, currency: 'MYR', notes: '本月阶段佣金结算', type: '收入', source: 'demo' },
+        { id: 'demo-1', date: '2026-12-18', merchant: 'Oriental Kopi 华阳茶室', category: '餐饮', amount: 46.80, currency: 'MYR', notes: '早餐与咖啡', type: '支出', source: 'demo' },
+        { id: 'demo-2', date: '2026-12-17', merchant: 'PETRONAS 油站', category: '交通', amount: 120.00, currency: 'MYR', notes: 'RON95 加油', type: '支出', source: 'demo' },
+        { id: 'demo-3', date: '2026-12-15', merchant: 'Jaya Grocer', category: '日用', amount: 238.50, currency: 'MYR', notes: '生鲜蔬果与日用品', type: '支出', source: 'demo' },
+        { id: 'demo-4', date: '2026-12-12', merchant: 'TNB 国家能源 & Unifi', category: '账单', amount: 345.00, currency: 'MYR', notes: '12月电费与光纤宽带', type: '支出', source: 'demo' }
       ];
 
       const DEFAULT_STATE = {
         currency: 'MYR',
-        income: 12000,
+        baseIncome: 0,
         csvUrl: '',
         lastSyncTime: '',
         hideDemo: false,
@@ -1407,15 +1442,14 @@
         manualExpenses: [],
         tasks: [
           { id: 't-1', title: '核对 12 月信用卡账单并设置自动还款', category: '财务', priority: '高', dueDate: '2026-12-22', done: false },
-          { id: 't-2', title: '测试 iPhone 快捷指令拍照上传收据到 Google Sheets', category: '财务', priority: '高', dueDate: '2026-12-20', done: true },
-          { id: 't-3', title: '完成本周三次健身房力量训练', category: '健康', priority: '中', dueDate: '2026-12-24', done: false },
-          { id: 't-4', title: '整理 Q4 工作总结与新年目标规划', category: '工作', priority: '中', dueDate: '2026-12-28', done: false }
+          { id: 't-2', title: '测试一句话记账（收入与支出）同步看板', category: '财务', priority: '高', dueDate: '2026-12-20', done: true },
+          { id: 't-3', title: '完成本周三次健身房力量训练', category: '健康', priority: '中', dueDate: '2026-12-24', done: false }
         ]
       };
 
-      // 运行时状态
       let state = loadState();
       let selectedMonth = '2026-12';
+      let recordTypeFilter = 'all';
       let expenseCatFilter = 'all';
       let expenseSearch = '';
       let taskStatusFilter = 'all';
@@ -1428,9 +1462,14 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            return Object.assign({}, DEFAULT_STATE, parsed, {
+            // 兼容旧版 localStorage：保留用户已保存的 csvUrl、预算和任务，默认底薪设为 0 以便优先展示云端真实收入
+            const merged = Object.assign({}, DEFAULT_STATE, parsed, {
               budgets: Object.assign({}, DEFAULT_STATE.budgets, parsed.budgets || {})
             });
+            if (typeof merged.baseIncome !== 'number') {
+              merged.baseIncome = 0;
+            }
+            return merged;
           }
         } catch (e) {
           console.error('读取本地存储失败', e);
@@ -1479,27 +1518,30 @@
         }, 2800);
       }
 
-      // 获取当前有效的所有消费记录（云端 + 手动 + 未隐藏时的演示数据）
-      function getAllActiveExpenses() {
+      function normalizeType(rawType) {
+        const t = String(rawType || '').trim().toLowerCase();
+        if (t === '收入' || t === 'income' || t === 'in' || t.includes('收入')) return '收入';
+        return '支出';
+      }
+
+      function getAllActiveRecords() {
         const list = [];
         if (!state.hideDemo && state.cloudExpenses.length === 0) {
-          list.push(...DEMO_EXPENSES);
+          list.push(...DEMO_RECORDS);
         }
-        list.push(...state.cloudExpenses);
-        list.push(...state.manualExpenses);
+        list.push(...state.cloudExpenses.map(r => Object.assign({ type: '支出' }, r, { type: normalizeType(r.type) })));
+        list.push(...state.manualExpenses.map(r => Object.assign({ type: '支出' }, r, { type: normalizeType(r.type) })));
         return list;
       }
 
-      // 按所选月份过滤消费
-      function getMonthExpenses() {
-        const all = getAllActiveExpenses();
+      function getMonthRecords() {
+        const all = getAllActiveRecords();
         if (selectedMonth === 'all') return all;
         return all.filter(item => (item.date || '').slice(0, 7) === selectedMonth);
       }
 
-      // ================= CSV 严格解析器 =================
+      // ================= CSV 严格解析器 (支持 Type 列) =================
       function parseCSVText(text) {
-        // 去除 UTF-8 BOM
         const cleanText = text.replace(/^\uFEFF/, '');
         const rows = [];
         let row = [];
@@ -1546,13 +1588,11 @@
           rows.push(row);
         }
 
-        // 过滤完全空行
         const nonEmptyRows = rows.filter(r => r.some(c => c.trim() !== ''));
         if (nonEmptyRows.length < 2) {
-          throw new Error('CSV 内容为空或仅有表头，未检测到消费记录');
+          throw new Error('CSV 内容为空或仅有表头，未检测到记录');
         }
 
-        // 解析表头（忽略大小写与首尾空格）
         const headers = nonEmptyRows[0].map(h => h.trim().toLowerCase());
         const idxDate = headers.indexOf('date');
         const idxMerchant = headers.indexOf('merchant');
@@ -1560,6 +1600,7 @@
         const idxAmount = headers.indexOf('amount');
         const idxCurrency = headers.indexOf('currency');
         const idxNotes = headers.indexOf('notes');
+        const idxType = headers.indexOf('type');
 
         if (idxDate === -1 || idxAmount === -1) {
           throw new Error('未识别到必需表头 Date 或 Amount，请检查 Google Sheets 第一行');
@@ -1569,24 +1610,27 @@
         for (let r = 1; r < nonEmptyRows.length; r++) {
           const cols = nonEmptyRows[r];
           const rawAmount = (cols[idxAmount] || '').trim();
-          // 提取纯数字（兼容 RM 123.45 / 1,234.50）
           const numMatch = rawAmount.replace(/,/g, '').match(/-?\d+(\.\d+)?/);
           const amount = numMatch ? parseFloat(numMatch[0]) : 0;
           if (isNaN(amount) || amount <= 0) continue;
 
           const rawDate = (cols[idxDate] || '').trim();
           const normalizedDate = normalizeDate(rawDate);
+          const type = idxType !== -1 ? normalizeType(cols[idxType]) : '支出';
           const rawCat = idxCategory !== -1 ? (cols[idxCategory] || '').trim() : '';
-          const category = VALID_CAT_SET.has(rawCat) ? rawCat : '其他';
+          const category = type === '收入'
+            ? (rawCat || '其他收入')
+            : (VALID_EXPENSE_CATS.has(rawCat) ? rawCat : '其他');
 
           parsed.push({
             id: 'cloud-' + r + '-' + Date.now(),
             date: normalizedDate,
-            merchant: idxMerchant !== -1 ? ((cols[idxMerchant] || '').trim() || '未命名商家') : '未命名商家',
+            merchant: idxMerchant !== -1 ? ((cols[idxMerchant] || '').trim() || (type === '收入' ? '未命名收入' : '未命名商家')) : '未命名',
             category,
             amount,
             currency: idxCurrency !== -1 ? ((cols[idxCurrency] || '').trim() || state.currency) : state.currency,
             notes: idxNotes !== -1 ? (cols[idxNotes] || '').trim() : '',
+            type,
             source: 'cloud'
           });
         }
@@ -1594,7 +1638,6 @@
         return parsed;
       }
 
-      // 日期标准化为 YYYY-MM-DD
       function normalizeDate(str) {
         if (!str) return new Date().toISOString().slice(0, 10);
         const isoMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
@@ -1622,10 +1665,9 @@
           if (isManualTrigger) showToast('请先粘贴 Google Sheets 的 CSV 链接', 'err');
           return;
         }
-        setSyncUI('loading', '正在同步 Google Sheets 云端账单...');
+        setSyncUI('loading', '正在同步 Google Sheets 云端收支...');
 
         try {
-          // 附加时间戳防止浏览器缓存
           const fetchUrl = cleanUrl + (cleanUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
           const res = await fetch(fetchUrl, { method: 'GET', mode: 'cors' });
           if (!res.ok) {
@@ -1639,20 +1681,17 @@
           const records = parseCSVText(csvText);
           state.csvUrl = cleanUrl;
           state.cloudExpenses = records;
-          state.hideDemo = true; // 同步成功后自动隐藏演示数据
+          state.hideDemo = true;
           state.lastSyncTime = new Date().toLocaleTimeString('zh-CN', { hour12: false });
           saveState();
 
-          setSyncUI('ok', `上次同步 ${state.lastSyncTime} · 已同步 ${records.length} 条云端账单`);
+          setSyncUI('ok', `上次同步 ${state.lastSyncTime} · 已同步 ${records.length} 条云端记录`);
           renderAll();
-          if (isManualTrigger) showToast(`同步成功，共拉取 ${records.length} 条账单`, 'ok');
+          if (isManualTrigger) showToast(`同步成功，共拉取 ${records.length} 条收支记录`, 'ok');
         } catch (err) {
           console.error('同步失败', err);
-          const friendlyMsg = err.message.includes('Failed to fetch')
-            ? '网络请求被拦截（可能受当前预览沙盒限制），请点击右侧「导入本地 CSV 文件」或保存本网页到电脑浏览器打开'
-            : err.message;
-          setSyncUI('err', '同步失败：' + friendlyMsg);
-          if (isManualTrigger) showToast('云端同步失败，请查看状态栏提示', 'err');
+          setSyncUI('err', '同步失败：' + err.message);
+          if (isManualTrigger) showToast('云端同步失败，请检查链接或网络', 'err');
         }
       }
 
@@ -1660,7 +1699,7 @@
       function renderMonthOptions() {
         const select = document.getElementById('monthFilter');
         const months = new Set(['2026-12']);
-        getAllActiveExpenses().forEach(item => {
+        getAllActiveRecords().forEach(item => {
           if (item.date && /^\d{4}-\d{2}/.test(item.date)) {
             months.add(item.date.slice(0, 7));
           }
@@ -1684,10 +1723,10 @@
         const demoWrap = document.getElementById('demoActionWrap');
 
         if (state.cloudExpenses.length > 0) {
-          setSyncUI('ok', `上次同步 ${state.lastSyncTime || '刚刚'} · 已同步 ${state.cloudExpenses.length} 条云端账单`);
+          setSyncUI('ok', `上次同步 ${state.lastSyncTime || '刚刚'} · 已同步 ${state.cloudExpenses.length} 条云端记录`);
           demoWrap.innerHTML = '';
         } else if (!state.hideDemo) {
-          setSyncUI('', '尚未绑定云端链接（当前展示马来西亚本地演示数据）');
+          setSyncUI('', '尚未绑定云端链接（当前展示本地演示数据）');
           demoWrap.innerHTML = `<button id="clearDemoBtn" type="button" class="btn btn-outline btn-sm">清除演示数据</button>`;
           document.getElementById('clearDemoBtn').addEventListener('click', () => {
             state.hideDemo = true;
@@ -1708,16 +1747,27 @@
           btn.classList.toggle('active', btn.dataset.curr === state.currency);
         });
 
-        const expenses = getMonthExpenses();
-        const totalExpense = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const totalBudget = CATEGORIES.reduce((s, c) => s + (Number(state.budgets[c.key]) || 0), 0);
-        const income = Number(state.income) || 0;
-        const balance = income - totalExpense;
-        const savingsRate = income > 0 ? (balance / income) * 100 : 0;
+        const records = getMonthRecords();
+        const incomeRecords = records.filter(r => r.type === '收入');
+        const expenseRecords = records.filter(r => r.type !== '收入');
 
-        document.getElementById('incomeDisplay').textContent = fmtNum(income);
+        const dynamicIncome = incomeRecords.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const baseIncome = Number(state.baseIncome) || 0;
+        const totalIncome = dynamicIncome + baseIncome;
+
+        const totalExpense = expenseRecords.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const totalBudget = EXPENSE_CATEGORIES.reduce((s, c) => s + (Number(state.budgets[c.key]) || 0), 0);
+        const balance = totalIncome - totalExpense;
+        const savingsRate = totalIncome > 0 ? (balance / totalIncome) * 100 : 0;
+
+        document.getElementById('incomeCardLabel').textContent = selectedMonth === 'all' ? '累计总收入' : '本月总收入';
+        document.getElementById('incomeCountBadge').textContent = `${incomeRecords.length} 笔入账`;
+        document.getElementById('totalIncomeDisplay').textContent = fmtNum(totalIncome);
+        document.getElementById('cloudIncomeSub').textContent = `${sym} ${fmtNum(dynamicIncome)}`;
+        document.getElementById('baseIncomeBtn').textContent = `${sym} ${fmtNum(baseIncome)}`;
+
         document.getElementById('expenseCardLabel').textContent = selectedMonth === 'all' ? '累计总支出' : '本月总支出';
-        document.getElementById('expenseCountBadge').textContent = `${expenses.length} 笔消费`;
+        document.getElementById('expenseCountBadge').textContent = `${expenseRecords.length} 笔消费`;
         document.getElementById('totalExpenseDisplay').textContent = fmtNum(totalExpense);
         document.getElementById('totalBudgetFoot').textContent = `总预算上限：${sym} ${fmtNum(totalBudget)}`;
 
@@ -1739,20 +1789,19 @@
         rateEl.className = 'kpi-value tabular-nums ' + (savingsRate < 0 ? 'text-coral' : savingsRate >= 30 ? 'text-emerald' : '');
       }
 
-      // 渲染 7 大分类 SVG 环形图与预算进度条
+      // 渲染 7 大分类 SVG 环形图与预算进度条（仅统计支出）
       function renderCategoryAnalytics() {
         const sym = getCurrSymbol();
-        const expenses = getMonthExpenses();
+        const expenses = getMonthRecords().filter(r => r.type !== '收入');
         const spentMap = {};
-        CATEGORIES.forEach(c => spentMap[c.key] = 0);
+        EXPENSE_CATEGORIES.forEach(c => spentMap[c.key] = 0);
         expenses.forEach(e => {
-          const cat = VALID_CAT_SET.has(e.category) ? e.category : '其他';
+          const cat = VALID_EXPENSE_CATS.has(e.category) ? e.category : '其他';
           spentMap[cat] += Number(e.amount) || 0;
         });
 
         const totalExpense = Object.values(spentMap).reduce((a, b) => a + b, 0);
 
-        // 1. 绘制纯 SVG 环形图
         const svg = document.getElementById('donutSvg');
         const r = 68;
         const circumference = 2 * Math.PI * r;
@@ -1761,7 +1810,7 @@
         if (totalExpense <= 0) {
           svg.innerHTML = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="#E5E7EB" stroke-width="24"></circle>`;
         } else {
-          svg.innerHTML = CATEGORIES.map(cat => {
+          svg.innerHTML = EXPENSE_CATEGORIES.map(cat => {
             const val = spentMap[cat.key];
             if (val <= 0) return '';
             const pct = val / totalExpense;
@@ -1781,7 +1830,6 @@
           }).join('');
         }
 
-        // 更新环形图圆心文字
         function updateDonutCenter(catKey) {
           const labelEl = document.getElementById('donutCenterLabel');
           const valEl = document.getElementById('donutCenterVal');
@@ -1800,7 +1848,6 @@
         }
         updateDonutCenter(hoveredCategory);
 
-        // 绑定环形图悬停事件
         svg.querySelectorAll('.donut-segment').forEach(seg => {
           seg.addEventListener('mouseenter', () => {
             hoveredCategory = seg.dataset.cat;
@@ -1821,16 +1868,15 @@
           });
         });
 
-        // 2. 渲染右侧 7 大分类预算进度条
         const listEl = document.getElementById('categoryProgressList');
-        listEl.innerHTML = CATEGORIES.map(cat => {
+        listEl.innerHTML = EXPENSE_CATEGORIES.map(cat => {
           const spent = spentMap[cat.key] || 0;
           const limit = Number(state.budgets[cat.key]) || 0;
           const pct = limit > 0 ? (spent / limit) * 100 : (spent > 0 ? 100 : 0);
 
-          let barColor = '#059669'; // <75% 翠绿
-          if (pct > 100) barColor = '#E11D48'; // >100% 珊瑚红
-          else if (pct >= 75) barColor = '#D97706'; // 75%-100% 琥珀
+          let barColor = '#059669';
+          if (pct > 100) barColor = '#E11D48';
+          else if (pct >= 75) barColor = '#D97706';
 
           const diff = limit - spent;
           const statusStr = diff < 0
@@ -1864,17 +1910,18 @@
         }).join('');
       }
 
-      // 渲染消费明细表
+      // 渲染收支明细表
       function renderExpenseTable() {
         const sym = getCurrSymbol();
         const tbody = document.getElementById('expenseTableBody');
         const q = expenseSearch.trim().toLowerCase();
 
-        const filtered = getMonthExpenses()
+        const filtered = getMonthRecords()
           .filter(item => {
+            if (recordTypeFilter !== 'all' && item.type !== recordTypeFilter) return false;
             if (expenseCatFilter !== 'all' && item.category !== expenseCatFilter) return false;
             if (q) {
-              const hay = `${item.merchant || ''} ${item.notes || ''} ${item.category || ''}`.toLowerCase();
+              const hay = `${item.merchant || ''} ${item.notes || ''} ${item.category || ''} ${item.type || ''}`.toLowerCase();
               if (!hay.includes(q)) return false;
             }
             return true;
@@ -1882,11 +1929,12 @@
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="empty-state">暂无符合条件的消费记录</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="empty-state">暂无符合条件的收支记录</td></tr>`;
           return;
         }
 
         tbody.innerHTML = filtered.map(item => {
+          const isIncome = item.type === '收入';
           let sourceBadge = '<span class="badge badge-gray">演示数据</span>';
           let actionHtml = '<span style="font-size:11px;color:var(--text-muted);">演示</span>';
 
@@ -1898,6 +1946,13 @@
             actionHtml = `<button type="button" class="icon-btn" data-del-manual="${item.id}" title="删除此条记录">删除</button>`;
           }
 
+          const typeBadge = isIncome
+            ? '<span class="badge badge-emerald">收入</span>'
+            : '<span class="badge badge-gray">支出</span>';
+
+          const amountClass = isIncome ? 'amount-cell tabular-nums text-emerald' : 'amount-cell tabular-nums';
+          const amountPrefix = isIncome ? '+' : '-';
+
           return `
             <tr>
               <td class="tabular-nums" style="white-space:nowrap;color:var(--text-secondary);">${escapeHtml(item.date)}</td>
@@ -1905,9 +1960,12 @@
                 <div class="merchant-name">${escapeHtml(item.merchant)}</div>
                 ${item.notes ? `<div class="merchant-note" title="${escapeHtml(item.notes)}">${escapeHtml(item.notes)}</div>` : ''}
               </td>
-              <td><span class="badge badge-gray">${escapeHtml(item.category)}</span></td>
+              <td style="white-space:nowrap;">
+                ${typeBadge}
+                <span class="badge badge-gray" style="margin-left:4px;">${escapeHtml(item.category)}</span>
+              </td>
               <td>${sourceBadge}</td>
-              <td class="amount-cell tabular-nums">${sym} ${fmtNum(item.amount)}</td>
+              <td class="${amountClass}">${amountPrefix}${sym} ${fmtNum(item.amount)}</td>
               <td style="text-align:right;white-space:nowrap;">${actionHtml}</td>
             </tr>
           `;
@@ -1922,7 +1980,7 @@
 
         document.getElementById('taskSummarySub').textContent = `已完成 ${doneCount} / ${total} 项任务`;
         document.getElementById('taskRingPct').textContent = `${pct}%`;
-        const circ = 2 * Math.PI * 18; // 113.097
+        const circ = 2 * Math.PI * 18;
         document.getElementById('taskRingCircle').setAttribute('stroke-dashoffset', String(circ * (1 - pct / 100)));
 
         document.querySelectorAll('[data-task-status]').forEach(btn => {
@@ -1976,18 +2034,19 @@
       // ================= 导出 CSV 报表 =================
       function exportReportCSV() {
         const sym = getCurrSymbol();
-        const expenses = getMonthExpenses();
-        const totalExp = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const bal = (Number(state.income) || 0) - totalExp;
+        const records = getMonthRecords();
+        const totalInc = records.filter(r => r.type === '收入').reduce((s, r) => s + (Number(r.amount) || 0), 0) + (Number(state.baseIncome) || 0);
+        const totalExp = records.filter(r => r.type !== '收入').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const bal = totalInc - totalExp;
 
         const rows = [
           [`个人任务与云端记账报表 (${selectedMonth === 'all' ? '全部月份' : selectedMonth})`],
-          ['月度总收入', `${sym} ${state.income}`],
+          ['总收入', `${sym} ${totalInc.toFixed(2)}`],
           ['总支出', `${sym} ${totalExp.toFixed(2)}`],
           ['结余', `${sym} ${bal.toFixed(2)}`],
           [],
-          ['Date', 'Merchant', 'Category', 'Amount', 'Currency', 'Source', 'Notes'],
-          ...expenses.map(e => [e.date, e.merchant, e.category, e.amount, state.currency, e.source, e.notes || ''])
+          ['Date', 'Type', 'Merchant', 'Category', 'Amount', 'Currency', 'Source', 'Notes'],
+          ...records.map(e => [e.date, e.type, e.merchant, e.category, e.amount, state.currency, e.source, e.notes || ''])
         ];
 
         const csvContent = '\uFEFF' + rows.map(r =>
@@ -1998,7 +2057,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `记账报表_${selectedMonth}.csv`;
+        a.download = `收支报表_${selectedMonth}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -2007,8 +2066,13 @@
       }
 
       // ================= 事件绑定 =================
+      function updateModalCategories(type) {
+        const sel = document.getElementById('mCategory');
+        const list = type === '收入' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES.map(c => c.key);
+        sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+
       function bindEvents() {
-        // 顶部月份与币种
         document.getElementById('monthFilter').addEventListener('change', e => {
           selectedMonth = e.target.value;
           renderKPIs();
@@ -2028,7 +2092,6 @@
 
         document.getElementById('exportCsvBtn').addEventListener('click', exportReportCSV);
 
-        // 云端同步条折叠展开
         document.getElementById('syncToggleHeader').addEventListener('click', () => {
           const body = document.getElementById('syncBody');
           const chev = document.getElementById('syncChevron');
@@ -2046,7 +2109,6 @@
           syncFromGoogleSheets(url, true);
         });
 
-        // 备用：导入本地 CSV 文件
         const fileInput = document.getElementById('localCsvFileInput');
         document.getElementById('importLocalCsvBtn').addEventListener('click', () => fileInput.click());
         fileInput.addEventListener('change', e => {
@@ -2071,36 +2133,36 @@
           fileInput.value = '';
         });
 
-        // 月度总收入行内编辑
-        const incomeDisp = document.getElementById('incomeDisplay');
-        const incomeInp = document.getElementById('incomeInput');
-        incomeDisp.addEventListener('click', () => {
-          incomeInp.value = state.income;
-          incomeDisp.style.display = 'none';
-          incomeInp.style.display = 'inline-block';
-          incomeInp.focus();
-          incomeInp.select();
+        // 固定底薪行内编辑
+        const baseBtn = document.getElementById('baseIncomeBtn');
+        const baseInp = document.getElementById('baseIncomeInput');
+        baseBtn.addEventListener('click', () => {
+          baseInp.value = state.baseIncome || 0;
+          baseBtn.style.display = 'none';
+          baseInp.style.display = 'inline-block';
+          baseInp.focus();
+          baseInp.select();
         });
-        function commitIncome() {
-          const v = parseFloat(incomeInp.value);
+        function commitBaseIncome() {
+          const v = parseFloat(baseInp.value);
           if (!isNaN(v) && v >= 0) {
-            state.income = v;
+            state.baseIncome = v;
             saveState();
             renderKPIs();
           }
-          incomeInp.style.display = 'none';
-          incomeDisp.style.display = 'inline';
+          baseInp.style.display = 'none';
+          baseBtn.style.display = 'inline-block';
         }
-        incomeInp.addEventListener('blur', commitIncome);
-        incomeInp.addEventListener('keydown', e => {
-          if (e.key === 'Enter') incomeInp.blur();
+        baseInp.addEventListener('blur', commitBaseIncome);
+        baseInp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') baseInp.blur();
           if (e.key === 'Escape') {
-            incomeInp.style.display = 'none';
-            incomeDisp.style.display = 'inline';
+            baseInp.style.display = 'none';
+            baseBtn.style.display = 'inline-block';
           }
         });
 
-        // 7 大分类预算上限行内编辑（事件委托）
+        // 7 大分类预算上限行内编辑
         document.getElementById('categoryProgressList').addEventListener('click', e => {
           const btn = e.target.closest('[data-edit-limit]');
           if (!btn) return;
@@ -2131,7 +2193,11 @@
           });
         });
 
-        // 消费明细筛选与删除
+        // 明细筛选与删除
+        document.getElementById('recordTypeFilter').addEventListener('change', e => {
+          recordTypeFilter = e.target.value;
+          renderExpenseTable();
+        });
         document.getElementById('expenseCatFilter').addEventListener('change', e => {
           expenseCatFilter = e.target.value;
           renderExpenseTable();
@@ -2153,7 +2219,9 @@
         // 手动补记弹窗
         const modal = document.getElementById('manualModal');
         const closeModal = () => modal.classList.remove('open');
+        document.getElementById('mType').addEventListener('change', e => updateModalCategories(e.target.value));
         document.getElementById('openManualModalBtn').addEventListener('click', () => {
+          updateModalCategories(document.getElementById('mType').value);
           modal.classList.add('open');
           document.getElementById('mMerchant').focus();
         });
@@ -2163,6 +2231,7 @@
 
         document.getElementById('manualExpenseForm').addEventListener('submit', e => {
           e.preventDefault();
+          const type = document.getElementById('mType').value;
           const date = document.getElementById('mDate').value;
           const merchant = document.getElementById('mMerchant').value.trim();
           const category = document.getElementById('mCategory').value;
@@ -2178,17 +2247,19 @@
             amount,
             currency: state.currency,
             notes,
+            type,
             source: 'manual'
           });
           saveState();
           e.target.reset();
           document.getElementById('mDate').value = date;
+          updateModalCategories('支出');
           closeModal();
           renderAll();
-          showToast('已添加手动消费记录', 'ok');
+          showToast(`已添加手动${type}记录`, 'ok');
         });
 
-        // 个人任务添加、筛选、勾选与删除
+        // 个人任务
         document.getElementById('addTaskForm').addEventListener('submit', e => {
           e.preventDefault();
           const titleInp = document.getElementById('taskTitleInput');
@@ -2241,11 +2312,9 @@
         });
       }
 
-      // 启动初始化
       window.addEventListener('DOMContentLoaded', () => {
         bindEvents();
         renderAll();
-        // 若已保存云端链接，打开时自动静默刷新
         if (state.csvUrl) {
           syncFromGoogleSheets(state.csvUrl, false);
         }
