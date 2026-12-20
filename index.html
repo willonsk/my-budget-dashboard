@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>个人任务与云端自动记账看板</title>
+  <title>个人云端收支看板</title>
   <style>
     /* =========================================
        1. 设计系统与基础变量 (纯原生零依赖)
@@ -64,7 +64,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 隐藏数字输入框上下箭头 */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -74,7 +73,6 @@
       -moz-appearance: textfield;
     }
 
-    /* 滚动条美化 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 999px; }
@@ -93,7 +91,7 @@
     }
 
     .topbar-inner {
-      max-width: 1360px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 12px 20px;
       display: flex;
@@ -141,7 +139,6 @@
       gap: 8px;
     }
 
-    /* 通用表单控件与按钮 */
     .select-ctrl, .input-ctrl {
       height: 36px;
       padding: 0 12px;
@@ -207,7 +204,6 @@
       font-size: 12px;
     }
 
-    /* 币种切换胶囊 */
     .currency-group {
       display: inline-flex;
       background: var(--bg-canvas);
@@ -241,7 +237,7 @@
        3. 主容器与云端同步条
        ========================================= */
     .container {
-      max-width: 1360px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 20px;
       display: flex;
@@ -256,7 +252,6 @@
       box-shadow: var(--shadow-card);
     }
 
-    /* 云端同步折叠条 */
     .sync-bar {
       overflow: hidden;
       border-left: 4px solid var(--indigo-900);
@@ -439,24 +434,10 @@
 
     .text-emerald { color: var(--emerald-600) !important; }
     .text-coral { color: var(--coral-600) !important; }
-    .text-amber { color: var(--amber-600) !important; }
 
     /* =========================================
-       5. 主体双栏布局 (左财务 7 : 右任务 5)
+       5. 卡片头部与 7 大分类预算监控
        ========================================= */
-    .main-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    .col-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
     .card-header {
       padding: 16px 20px;
       border-bottom: 1px solid var(--border-light);
@@ -490,21 +471,18 @@
       margin-top: 2px;
     }
 
-    /* =========================================
-       6. 7大分类 SVG 环形图与预算进度
-       ========================================= */
     .analytics-body {
-      padding: 20px;
+      padding: 24px 20px;
       display: grid;
-      grid-template-columns: 220px minmax(0, 1fr);
-      gap: 24px;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 32px;
       align-items: center;
     }
 
     .donut-wrap {
       position: relative;
-      width: 210px;
-      height: 210px;
+      width: 220px;
+      height: 220px;
       margin: 0 auto;
     }
 
@@ -550,7 +528,7 @@
     }
 
     .donut-center-val {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
       color: var(--text-primary);
       margin-top: 2px;
@@ -563,16 +541,16 @@
     }
 
     .cat-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 24px;
     }
 
     .cat-item {
       display: flex;
       flex-direction: column;
       gap: 5px;
-      padding: 4px 6px;
+      padding: 6px 8px;
       border-radius: 8px;
       transition: background 0.15s;
     }
@@ -659,7 +637,7 @@
     }
 
     /* =========================================
-       7. 收支明细表
+       6. 收支明细表
        ========================================= */
     .filter-bar {
       padding: 12px 20px;
@@ -673,13 +651,13 @@
 
     .search-input {
       flex: 1;
-      min-width: 150px;
+      min-width: 160px;
     }
 
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      max-height: 460px;
+      max-height: 520px;
       overflow-y: auto;
     }
 
@@ -694,7 +672,7 @@
       position: sticky;
       top: 0;
       background: #F9FAFB;
-      padding: 10px 14px;
+      padding: 11px 16px;
       font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
@@ -705,7 +683,7 @@
     }
 
     tbody td {
-      padding: 11px 14px;
+      padding: 12px 16px;
       border-bottom: 1px solid #F3F4F6;
       vertical-align: middle;
     }
@@ -718,280 +696,28 @@
     }
 
     .merchant-note {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
-      max-width: 220px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .amount-cell {
       font-weight: 700;
       text-align: right;
       white-space: nowrap;
-    }
-
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 6px;
-      transition: all 0.15s;
-      font-size: 12px;
-    }
-    .icon-btn:hover {
-      background: var(--coral-50);
-      color: var(--coral-600);
+      font-size: 14px;
     }
 
     .empty-state {
-      padding: 36px 20px;
+      padding: 40px 20px;
       text-align: center;
       color: var(--text-muted);
       font-size: 13px;
     }
 
     /* =========================================
-       8. 右栏：个人任务追踪
+       7. Toast 轻提示
        ========================================= */
-    .task-ring-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .ring-wrap {
-      position: relative;
-      width: 48px;
-      height: 48px;
-      flex-shrink: 0;
-    }
-
-    .ring-svg {
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-    }
-
-    .ring-pct {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--indigo-900);
-    }
-
-    .task-form {
-      padding: 14px 18px;
-      background: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .task-form-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .task-form-meta {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .task-filters {
-      padding: 10px 18px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .tab-group {
-      display: inline-flex;
-      background: var(--bg-canvas);
-      padding: 3px;
-      border-radius: 8px;
-      gap: 2px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .tab-btn.active {
-      background: #fff;
-      color: var(--text-primary);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-    }
-
-    .task-list {
-      padding: 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 540px;
-      overflow-y: auto;
-    }
-
-    .task-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 12px;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      background: #fff;
-      transition: all 0.2s ease;
-    }
-    .task-item:hover { border-color: #CBD5E1; }
-    .task-item.done {
-      background: var(--bg-subtle);
-      opacity: 0.68;
-    }
-
-    .task-checkbox {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      margin-top: 2px;
-      border: 1.5px solid #CBD5E1;
-      border-radius: 5px;
-      cursor: pointer;
-      flex-shrink: 0;
-      position: relative;
-      transition: all 0.15s;
-      background: #fff;
-    }
-    .task-checkbox:hover { border-color: var(--indigo-600); }
-    .task-checkbox:checked {
-      background: var(--emerald-600);
-      border-color: var(--emerald-600);
-    }
-    .task-checkbox:checked::after {
-      content: "";
-      position: absolute;
-      left: 5px;
-      top: 2px;
-      width: 5px;
-      height: 9px;
-      border: solid #fff;
-      border-width: 0 2px 2px 0;
-      transform: rotate(45deg);
-    }
-
-    .task-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .task-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      word-break: break-word;
-      transition: color 0.15s;
-    }
-    .task-item.done .task-title {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .task-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      font-size: 11px;
-    }
-
-    /* =========================================
-       9. 弹窗与 Toast 提示
-       ========================================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(17, 24, 39, 0.45);
-      backdrop-filter: blur(2px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: #fff;
-      border-radius: var(--radius-lg);
-      width: 100%;
-      max-width: 420px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-      overflow: hidden;
-      animation: modalIn 0.18s ease-out;
-    }
-
-    @keyframes modalIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-body {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .modal-footer {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border-light);
-      background: var(--bg-subtle);
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
     .toast-container {
       position: fixed;
       right: 20px;
@@ -1025,19 +751,18 @@
     }
 
     /* =========================================
-       10. 响应式适配 (平板与手机端)
+       8. 响应式适配 (平板与手机端)
        ========================================= */
-    @media (max-width: 1080px) {
+    @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .main-grid { grid-template-columns: 1fr; }
+      .analytics-body { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
       .container { padding: 12px; gap: 14px; }
       .topbar-inner { padding: 10px 14px; }
       .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
-      .analytics-body { grid-template-columns: 1fr; }
-      .task-form-meta { grid-template-columns: 1fr; }
+      .cat-list { grid-template-columns: 1fr; }
       .kpi-value { font-size: 22px; }
     }
   </style>
@@ -1054,18 +779,16 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">个人任务与云端自动记账看板</div>
-          <div class="brand-sub">支持拍照支出 + 一句话收支 · Google Sheets 实时联动</div>
+          <div class="brand-title">个人云端收支看板</div>
+          <div class="brand-sub">拍照记账 + 一句话收支 · Google Sheets 自动同步</div>
         </div>
       </div>
 
       <div class="toolbar">
-        <!-- 月份筛选 -->
         <select id="monthFilter" class="select-ctrl tabular-nums" aria-label="月份筛选">
           <option value="2026-12">2026-12</option>
         </select>
 
-        <!-- 币种切换 -->
         <div class="currency-group" role="group" aria-label="币种切换">
           <button type="button" class="currency-btn active" data-curr="MYR">MYR</button>
           <button type="button" class="currency-btn" data-curr="SGD">SGD</button>
@@ -1073,12 +796,11 @@
           <button type="button" class="currency-btn" data-curr="CNY">CNY</button>
         </div>
 
-        <!-- 导出报表 -->
         <button id="exportCsvBtn" type="button" class="btn btn-primary">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          导出当月报表 (CSV)
+          导出报表 (CSV)
         </button>
       </div>
     </div>
@@ -1091,30 +813,27 @@
       <div id="syncToggleHeader" class="sync-header">
         <div class="sync-title-wrap">
           <span id="syncDot" class="status-dot"></span>
-          <strong style="font-size:14px;">Google Sheets 云端记账同步</strong>
-          <span id="syncStatusText" class="sync-status-text">尚未绑定云端链接（当前展示本地演示数据）</span>
+          <strong style="font-size:14px;">Google Sheets 云端同步</strong>
+          <span id="syncStatusText" class="sync-status-text">尚未绑定云端链接</span>
         </div>
-        <span id="syncChevron" style="font-size:12px;color:var(--indigo-700);font-weight:600;">收起 ▲</span>
+        <span id="syncChevron" style="font-size:12px;color:var(--indigo-700);font-weight:600;">展开 ▼</span>
       </div>
 
-      <div id="syncBody" class="sync-body">
+      <div id="syncBody" class="sync-body collapsed">
         <div class="sync-controls">
           <input id="csvUrlInput" type="url" class="input-ctrl sync-url-input" placeholder="粘贴 Google Sheets「发布到网络」的 .csv 链接 (以 output=csv 结尾)" />
           <button id="saveSyncBtn" type="button" class="btn btn-emerald">保存并同步</button>
           <button id="refreshSyncBtn" type="button" class="btn btn-outline">立即刷新</button>
-          <button id="importLocalCsvBtn" type="button" class="btn btn-outline" title="可直接选择导出的 CSV 文件">导入本地 CSV</button>
-          <input id="localCsvFileInput" type="file" accept=".csv,text/csv" style="display:none;" />
         </div>
         <div class="sync-hint">
-          <span>支持表头：<code>Date, Merchant, Category, Amount, Currency, Notes, Type</code>（Type 为空默认计入支出）</span>
-          <span id="demoActionWrap"></span>
+          <span>以 Google Sheets 为唯一数据源：<code>Date, Merchant, Category, Amount, Currency, Notes, Type</code></span>
         </div>
       </div>
     </section>
 
     <!-- ================= 3. 核心财务概览 (4 张 KPI 卡片) ================= -->
     <section class="kpi-grid" aria-label="核心财务概览">
-      <!-- KPI 1: 本月总收入 (云端动态收入 + 可选固定底薪) -->
+      <!-- KPI 1: 本月总收入 -->
       <div class="card kpi-card">
         <div class="kpi-top">
           <span class="kpi-label" id="incomeCardLabel">本月总收入</span>
@@ -1124,8 +843,8 @@
           <span class="kpi-curr curr-symbol">RM</span>
           <span id="totalIncomeDisplay" class="kpi-value text-emerald tabular-nums">0</span>
         </div>
-        <div class="kpi-foot tabular-nums" id="incomeFoot">
-          <span>入账 <strong id="cloudIncomeSub">0</strong></span>
+        <div class="kpi-foot tabular-nums">
+          <span>云端入账 <strong id="cloudIncomeSub">0</strong></span>
           <span>+</span>
           <span>底薪</span>
           <button id="baseIncomeBtn" type="button" class="inline-edit-link tabular-nums" title="点击修改固定底薪（若全靠记账可设为 0）">0</button>
@@ -1156,244 +875,111 @@
           <span class="kpi-curr curr-symbol">RM</span>
           <span id="balanceDisplay" class="kpi-value text-emerald tabular-nums">0</span>
         </div>
-        <div class="kpi-foot" id="balanceFoot">总收入减去所选月份总支出</div>
+        <div class="kpi-foot">总收入减去所选月份总支出</div>
       </div>
 
       <!-- KPI 4: 储蓄率 -->
       <div class="card kpi-card">
         <div class="kpi-top">
           <span class="kpi-label">储蓄率</span>
-          <span id="savingsBadge" class="badge badge-indigo">目标 ≥ 30%</span>
+          <span class="badge badge-indigo">目标 ≥ 30%</span>
         </div>
         <div class="kpi-value-row">
           <span id="savingsRateDisplay" class="kpi-value tabular-nums">0.0%</span>
         </div>
-        <div class="kpi-foot" id="savingsFoot">结余 ÷ 本月总收入 × 100%</div>
+        <div class="kpi-foot">结余 ÷ 本月总收入 × 100%</div>
       </div>
     </section>
 
-    <!-- ================= 4. 主体双栏布局 ================= -->
-    <div class="main-grid">
-
-      <!-- 左侧主区：财务与记账 -->
-      <div class="col-stack">
-
-        <!-- 4a. 7 大 Gemini 分类支出预算进度与交互式 SVG 环形图 -->
-        <section class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title"><span class="title-accent"></span>7 大分类支出与预算监控</div>
-              <div class="card-sub">仅统计支出记录 · 悬停环形图查看占比 · 点击右侧上限可直接修改</div>
-            </div>
-            <span class="badge badge-indigo">支出预算分析</span>
-          </div>
-
-          <div class="analytics-body">
-            <!-- 纯 SVG 动态环形图 -->
-            <div class="donut-wrap">
-              <svg id="donutSvg" class="donut-svg" viewBox="0 0 180 180" aria-label="支出分类环形图"></svg>
-              <div class="donut-center">
-                <div id="donutCenterLabel" class="donut-center-label">总支出</div>
-                <div id="donutCenterVal" class="donut-center-val tabular-nums">RM 0</div>
-                <div id="donutCenterPct" class="donut-center-pct tabular-nums">100%</div>
-              </div>
-            </div>
-
-            <!-- 7 大分类进度条列表 -->
-            <div id="categoryProgressList" class="cat-list"></div>
-          </div>
-        </section>
-
-        <!-- 4b. 收支明细账单表 -->
-        <section class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title"><span class="title-accent"></span>收支明细账单</div>
-              <div class="card-sub">绿色为收入入账 · 深色为消费支出 · 支持手动补记</div>
-            </div>
-            <button id="openManualModalBtn" type="button" class="btn btn-primary btn-sm">+ 手动补记</button>
-          </div>
-
-          <div class="filter-bar">
-            <select id="recordTypeFilter" class="select-ctrl" aria-label="按收支类型筛选">
-              <option value="all">全部收支</option>
-              <option value="支出">仅看支出</option>
-              <option value="收入">仅看收入</option>
-            </select>
-            <select id="expenseCatFilter" class="select-ctrl" aria-label="按分类筛选">
-              <option value="all">全部分类</option>
-              <optgroup label="支出分类">
-                <option value="餐饮">餐饮</option>
-                <option value="交通">交通</option>
-                <option value="购物">购物</option>
-                <option value="日用">日用</option>
-                <option value="账单">账单</option>
-                <option value="娱乐">娱乐</option>
-                <option value="其他">其他</option>
-              </optgroup>
-              <optgroup label="收入分类">
-                <option value="佣金">佣金</option>
-                <option value="薪资">薪资</option>
-                <option value="投资分红">投资分红</option>
-                <option value="兼职外快">兼职外快</option>
-                <option value="其他收入">其他收入</option>
-              </optgroup>
-            </select>
-            <input id="expenseSearchInput" type="text" class="input-ctrl search-input" placeholder="搜索商家、来源或备注..." />
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>日期</th>
-                  <th>商家 / 来源与备注</th>
-                  <th>类型 / 分类</th>
-                  <th>数据来源</th>
-                  <th style="text-align:right;">金额</th>
-                  <th style="text-align:right;">操作</th>
-                </tr>
-              </thead>
-              <tbody id="expenseTableBody"></tbody>
-            </table>
-          </div>
-        </section>
-
+    <!-- ================= 4. 7 大分类支出与预算监控 ================= -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><span class="title-accent"></span>7 大分类支出与预算监控</div>
+          <div class="card-sub">仅统计支出记录 · 悬停环形图查看占比 · 点击右侧上限可直接修改</div>
+        </div>
+        <span class="badge badge-indigo">支出预算分析</span>
       </div>
 
-      <!-- 右侧区：个人任务追踪 -->
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title"><span class="title-accent"></span>个人任务追踪</div>
-            <div class="card-sub" id="taskSummarySub">已完成 0 / 0 项任务</div>
-          </div>
-          <!-- 动态 SVG 圆形完成率进度环 -->
-          <div class="task-ring-box">
-            <div class="ring-wrap">
-              <svg class="ring-svg" viewBox="0 0 44 44">
-                <circle cx="22" cy="22" r="18" fill="none" stroke="#E5E7EB" stroke-width="4.5"></circle>
-                <circle id="taskRingCircle" cx="22" cy="22" r="18" fill="none" stroke="#059669" stroke-width="4.5"
-                  stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"
-                  style="transition: stroke-dashoffset 0.4s ease;"></circle>
-              </svg>
-              <div id="taskRingPct" class="ring-pct tabular-nums">0%</div>
-            </div>
+      <div class="analytics-body">
+        <div class="donut-wrap">
+          <svg id="donutSvg" class="donut-svg" viewBox="0 0 180 180" aria-label="支出分类环形图"></svg>
+          <div class="donut-center">
+            <div id="donutCenterLabel" class="donut-center-label">总支出</div>
+            <div id="donutCenterVal" class="donut-center-val tabular-nums">RM 0</div>
+            <div id="donutCenterPct" class="donut-center-pct tabular-nums">100%</div>
           </div>
         </div>
 
-        <!-- 快速添加任务表单 -->
-        <form id="addTaskForm" class="task-form">
-          <div class="task-form-row">
-            <input id="taskTitleInput" type="text" class="input-ctrl" style="flex:1;" required placeholder="输入新任务，回车快速添加..." />
-            <button type="submit" class="btn btn-primary">添加</button>
-          </div>
-          <div class="task-form-meta">
-            <select id="taskCatInput" class="select-ctrl">
-              <option value="工作">分类: 工作</option>
-              <option value="财务" selected>分类: 财务</option>
-              <option value="生活">分类: 生活</option>
-              <option value="健康">分类: 健康</option>
-            </select>
-            <select id="taskPrioInput" class="select-ctrl">
-              <option value="高">优先级: 高</option>
-              <option value="中" selected>优先级: 中</option>
-              <option value="低">优先级: 低</option>
-            </select>
-            <input id="taskDueInput" type="date" class="input-ctrl tabular-nums" value="2026-12-25" />
-          </div>
-        </form>
+        <div id="categoryProgressList" class="cat-list"></div>
+      </div>
+    </section>
 
-        <!-- 状态与分类筛选 -->
-        <div class="task-filters">
-          <div class="tab-group" role="tablist">
-            <button type="button" class="tab-btn active" data-task-status="all">全部</button>
-            <button type="button" class="tab-btn" data-task-status="pending">待办</button>
-            <button type="button" class="tab-btn" data-task-status="done">已完成</button>
-          </div>
-          <select id="taskCatFilter" class="select-ctrl" style="height:30px;font-size:12px;">
-            <option value="all">全部分类</option>
-            <option value="工作">工作</option>
-            <option value="财务">财务</option>
-            <option value="生活">生活</option>
-            <option value="健康">健康</option>
-          </select>
+    <!-- ================= 5. 收支明细账单表 ================= -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><span class="title-accent"></span>收支明细账单</div>
+          <div class="card-sub">绿色为收入入账 · 深色为消费支出 · 数据实时同步自 Google Sheets</div>
         </div>
+        <button id="quickRefreshBtn" type="button" class="btn btn-outline btn-sm">刷新云端数据</button>
+      </div>
 
-        <!-- 任务列表 -->
-        <div id="taskListContainer" class="task-list"></div>
-      </section>
+      <div class="filter-bar">
+        <select id="recordTypeFilter" class="select-ctrl" aria-label="按收支类型筛选">
+          <option value="all">全部收支</option>
+          <option value="支出">仅看支出</option>
+          <option value="收入">仅看收入</option>
+        </select>
+        <select id="expenseCatFilter" class="select-ctrl" aria-label="按分类筛选">
+          <option value="all">全部分类</option>
+          <optgroup label="支出分类">
+            <option value="餐饮">餐饮</option>
+            <option value="交通">交通</option>
+            <option value="购物">购物</option>
+            <option value="日用">日用</option>
+            <option value="账单">账单</option>
+            <option value="娱乐">娱乐</option>
+            <option value="其他">其他</option>
+          </optgroup>
+          <optgroup label="收入分类">
+            <option value="佣金">佣金</option>
+            <option value="薪资">薪资</option>
+            <option value="投资分红">投资分红</option>
+            <option value="兼职外快">兼职外快</option>
+            <option value="其他收入">其他收入</option>
+          </optgroup>
+        </select>
+        <input id="expenseSearchInput" type="text" class="input-ctrl search-input" placeholder="搜索商家、来源或备注..." />
+      </div>
 
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>商家 / 来源与备注</th>
+              <th>类型 / 分类</th>
+              <th style="text-align:right;">金额</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
   </main>
 
-  <!-- ================= 5. 手动补记收支弹窗 ================= -->
-  <div id="manualModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <strong id="manualModalTitle" style="font-size:15px;">手动补记收支</strong>
-        <button id="closeManualModalBtn" type="button" class="icon-btn" style="font-size:16px;">✕</button>
-      </div>
-      <form id="manualExpenseForm">
-        <div class="modal-body">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div class="form-field">
-              <label for="mType">记录类型</label>
-              <select id="mType" class="select-ctrl">
-                <option value="支出">支出</option>
-                <option value="收入">收入</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="mDate">交易日期</label>
-              <input id="mDate" type="date" class="input-ctrl tabular-nums" required value="2026-12-20" />
-            </div>
-          </div>
-          <div class="form-field">
-            <label for="mMerchant">商家 / 收入来源</label>
-            <input id="mMerchant" type="text" class="input-ctrl" required placeholder="例如：Oriental Kopi 或 额外佣金" />
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div class="form-field">
-              <label for="mCategory">分类</label>
-              <select id="mCategory" class="select-ctrl">
-                <option value="餐饮">餐饮</option>
-                <option value="交通">交通</option>
-                <option value="购物">购物</option>
-                <option value="日用">日用</option>
-                <option value="账单">账单</option>
-                <option value="娱乐">娱乐</option>
-                <option value="其他">其他</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="mAmount">金额 (<span class="curr-symbol">RM</span>)</label>
-              <input id="mAmount" type="number" min="0.01" step="0.01" class="input-ctrl tabular-nums" required placeholder="0.00" />
-            </div>
-          </div>
-          <div class="form-field">
-            <label for="mNotes">备注（可选）</label>
-            <input id="mNotes" type="text" class="input-ctrl" placeholder="简短记录内容" />
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button id="cancelManualBtn" type="button" class="btn btn-outline">取消</button>
-          <button type="submit" class="btn btn-primary">保存记录</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast 轻提示容器 -->
   <div id="toastContainer" class="toast-container"></div>
 
   <script>
     /*
-     * 个人任务与云端自动记账看板 v2.1 - 支持云端收入/支出动态汇总
+     * 个人云端收支看板 v3.0 - 极简纯粹收支版
      */
     (function () {
       'use strict';
 
+      // 沿用同一 STORAGE_KEY，确保已保存的 CSV 链接和预算无需重新配置
       const STORAGE_KEY = 'wealth_cloud_dashboard_v2';
 
       const CURRENCIES = {
@@ -1412,23 +998,13 @@
         { key: '娱乐', color: '#E11D48' },
         { key: '其他', color: '#6B7280' }
       ];
-      const INCOME_CATEGORIES = ['佣金', '薪资', '投资分红', '兼职外快', '其他收入'];
       const VALID_EXPENSE_CATS = new Set(EXPENSE_CATEGORIES.map(c => c.key));
-
-      const DEMO_RECORDS = [
-        { id: 'demo-inc-1', date: '2026-12-19', merchant: '客户交易佣金', category: '佣金', amount: 3500.00, currency: 'MYR', notes: '本月阶段佣金结算', type: '收入', source: 'demo' },
-        { id: 'demo-1', date: '2026-12-18', merchant: 'Oriental Kopi 华阳茶室', category: '餐饮', amount: 46.80, currency: 'MYR', notes: '早餐与咖啡', type: '支出', source: 'demo' },
-        { id: 'demo-2', date: '2026-12-17', merchant: 'PETRONAS 油站', category: '交通', amount: 120.00, currency: 'MYR', notes: 'RON95 加油', type: '支出', source: 'demo' },
-        { id: 'demo-3', date: '2026-12-15', merchant: 'Jaya Grocer', category: '日用', amount: 238.50, currency: 'MYR', notes: '生鲜蔬果与日用品', type: '支出', source: 'demo' },
-        { id: 'demo-4', date: '2026-12-12', merchant: 'TNB 国家能源 & Unifi', category: '账单', amount: 345.00, currency: 'MYR', notes: '12月电费与光纤宽带', type: '支出', source: 'demo' }
-      ];
 
       const DEFAULT_STATE = {
         currency: 'MYR',
         baseIncome: 0,
         csvUrl: '',
         lastSyncTime: '',
-        hideDemo: false,
         budgets: {
           '餐饮': 1800,
           '交通': 800,
@@ -1438,13 +1014,7 @@
           '娱乐': 600,
           '其他': 500
         },
-        cloudExpenses: [],
-        manualExpenses: [],
-        tasks: [
-          { id: 't-1', title: '核对 12 月信用卡账单并设置自动还款', category: '财务', priority: '高', dueDate: '2026-12-22', done: false },
-          { id: 't-2', title: '测试一句话记账（收入与支出）同步看板', category: '财务', priority: '高', dueDate: '2026-12-20', done: true },
-          { id: 't-3', title: '完成本周三次健身房力量训练', category: '健康', priority: '中', dueDate: '2026-12-24', done: false }
-        ]
+        cloudExpenses: []
       };
 
       let state = loadState();
@@ -1452,23 +1022,17 @@
       let recordTypeFilter = 'all';
       let expenseCatFilter = 'all';
       let expenseSearch = '';
-      let taskStatusFilter = 'all';
-      let taskCatFilter = 'all';
       let hoveredCategory = null;
 
-      // ================= 工具函数 =================
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            // 兼容旧版 localStorage：保留用户已保存的 csvUrl、预算和任务，默认底薪设为 0 以便优先展示云端真实收入
             const merged = Object.assign({}, DEFAULT_STATE, parsed, {
               budgets: Object.assign({}, DEFAULT_STATE.budgets, parsed.budgets || {})
             });
-            if (typeof merged.baseIncome !== 'number') {
-              merged.baseIncome = 0;
-            }
+            if (typeof merged.baseIncome !== 'number') merged.baseIncome = 0;
             return merged;
           }
         } catch (e) {
@@ -1524,23 +1088,19 @@
         return '支出';
       }
 
-      function getAllActiveRecords() {
-        const list = [];
-        if (!state.hideDemo && state.cloudExpenses.length === 0) {
-          list.push(...DEMO_RECORDS);
-        }
-        list.push(...state.cloudExpenses.map(r => Object.assign({ type: '支出' }, r, { type: normalizeType(r.type) })));
-        list.push(...state.manualExpenses.map(r => Object.assign({ type: '支出' }, r, { type: normalizeType(r.type) })));
-        return list;
+      function getAllRecords() {
+        return (state.cloudExpenses || []).map(r =>
+          Object.assign({ type: '支出' }, r, { type: normalizeType(r.type) })
+        );
       }
 
       function getMonthRecords() {
-        const all = getAllActiveRecords();
+        const all = getAllRecords();
         if (selectedMonth === 'all') return all;
         return all.filter(item => (item.date || '').slice(0, 7) === selectedMonth);
       }
 
-      // ================= CSV 严格解析器 (支持 Type 列) =================
+      // ================= CSV 严格解析器 =================
       function parseCSVText(text) {
         const cleanText = text.replace(/^\uFEFF/, '');
         const rows = [];
@@ -1630,8 +1190,7 @@
             amount,
             currency: idxCurrency !== -1 ? ((cols[idxCurrency] || '').trim() || state.currency) : state.currency,
             notes: idxNotes !== -1 ? (cols[idxNotes] || '').trim() : '',
-            type,
-            source: 'cloud'
+            type
           });
         }
 
@@ -1662,6 +1221,9 @@
       async function syncFromGoogleSheets(url, isManualTrigger = false) {
         const cleanUrl = (url || '').trim();
         if (!cleanUrl) {
+          // 未绑定时自动展开同步条
+          document.getElementById('syncBody').classList.remove('collapsed');
+          document.getElementById('syncChevron').textContent = '收起 ▲';
           if (isManualTrigger) showToast('请先粘贴 Google Sheets 的 CSV 链接', 'err');
           return;
         }
@@ -1681,11 +1243,10 @@
           const records = parseCSVText(csvText);
           state.csvUrl = cleanUrl;
           state.cloudExpenses = records;
-          state.hideDemo = true;
           state.lastSyncTime = new Date().toLocaleTimeString('zh-CN', { hour12: false });
           saveState();
 
-          setSyncUI('ok', `上次同步 ${state.lastSyncTime} · 已同步 ${records.length} 条云端记录`);
+          setSyncUI('ok', `上次同步 ${state.lastSyncTime} · 已同步 ${records.length} 条记录`);
           renderAll();
           if (isManualTrigger) showToast(`同步成功，共拉取 ${records.length} 条收支记录`, 'ok');
         } catch (err) {
@@ -1699,7 +1260,7 @@
       function renderMonthOptions() {
         const select = document.getElementById('monthFilter');
         const months = new Set(['2026-12']);
-        getAllActiveRecords().forEach(item => {
+        getAllRecords().forEach(item => {
           if (item.date && /^\d{4}-\d{2}/.test(item.date)) {
             months.add(item.date.slice(0, 7));
           }
@@ -1720,23 +1281,12 @@
 
       function renderSyncBarStatus() {
         document.getElementById('csvUrlInput').value = state.csvUrl || '';
-        const demoWrap = document.getElementById('demoActionWrap');
-
-        if (state.cloudExpenses.length > 0) {
-          setSyncUI('ok', `上次同步 ${state.lastSyncTime || '刚刚'} · 已同步 ${state.cloudExpenses.length} 条云端记录`);
-          demoWrap.innerHTML = '';
-        } else if (!state.hideDemo) {
-          setSyncUI('', '尚未绑定云端链接（当前展示本地演示数据）');
-          demoWrap.innerHTML = `<button id="clearDemoBtn" type="button" class="btn btn-outline btn-sm">清除演示数据</button>`;
-          document.getElementById('clearDemoBtn').addEventListener('click', () => {
-            state.hideDemo = true;
-            saveState();
-            renderAll();
-            showToast('已清除演示数据');
-          });
-        } else {
-          setSyncUI('', '尚未绑定云端链接 · 可粘贴 CSV 链接或点击下方手动补记');
-          demoWrap.innerHTML = '';
+        if (state.cloudExpenses && state.cloudExpenses.length > 0) {
+          setSyncUI('ok', `上次同步 ${state.lastSyncTime || '刚刚'} · 已同步 ${state.cloudExpenses.length} 条记录`);
+        } else if (!state.csvUrl) {
+          setSyncUI('', '尚未绑定云端链接（点击展开粘贴 Google Sheets CSV 链接）');
+          document.getElementById('syncBody').classList.remove('collapsed');
+          document.getElementById('syncChevron').textContent = '收起 ▲';
         }
       }
 
@@ -1789,7 +1339,6 @@
         rateEl.className = 'kpi-value tabular-nums ' + (savingsRate < 0 ? 'text-coral' : savingsRate >= 30 ? 'text-emerald' : '');
       }
 
-      // 渲染 7 大分类 SVG 环形图与预算进度条（仅统计支出）
       function renderCategoryAnalytics() {
         const sym = getCurrSymbol();
         const expenses = getMonthRecords().filter(r => r.type !== '收入');
@@ -1910,7 +1459,6 @@
         }).join('');
       }
 
-      // 渲染收支明细表
       function renderExpenseTable() {
         const sym = getCurrSymbol();
         const tbody = document.getElementById('expenseTableBody');
@@ -1929,27 +1477,15 @@
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="empty-state">暂无符合条件的收支记录</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="4" class="empty-state">暂无符合条件的收支记录</td></tr>`;
           return;
         }
 
         tbody.innerHTML = filtered.map(item => {
           const isIncome = item.type === '收入';
-          let sourceBadge = '<span class="badge badge-gray">演示数据</span>';
-          let actionHtml = '<span style="font-size:11px;color:var(--text-muted);">演示</span>';
-
-          if (item.source === 'cloud') {
-            sourceBadge = '<span class="badge badge-emerald">云端同步</span>';
-            actionHtml = '<span style="font-size:11px;color:var(--text-muted);" title="请在 Google Sheets 中修改">以表格为准</span>';
-          } else if (item.source === 'manual') {
-            sourceBadge = '<span class="badge badge-indigo">手动补记</span>';
-            actionHtml = `<button type="button" class="icon-btn" data-del-manual="${item.id}" title="删除此条记录">删除</button>`;
-          }
-
           const typeBadge = isIncome
             ? '<span class="badge badge-emerald">收入</span>'
             : '<span class="badge badge-gray">支出</span>';
-
           const amountClass = isIncome ? 'amount-cell tabular-nums text-emerald' : 'amount-cell tabular-nums';
           const amountPrefix = isIncome ? '+' : '-';
 
@@ -1958,68 +1494,16 @@
               <td class="tabular-nums" style="white-space:nowrap;color:var(--text-secondary);">${escapeHtml(item.date)}</td>
               <td>
                 <div class="merchant-name">${escapeHtml(item.merchant)}</div>
-                ${item.notes ? `<div class="merchant-note" title="${escapeHtml(item.notes)}">${escapeHtml(item.notes)}</div>` : ''}
+                ${item.notes ? `<div class="merchant-note">${escapeHtml(item.notes)}</div>` : ''}
               </td>
               <td style="white-space:nowrap;">
                 ${typeBadge}
                 <span class="badge badge-gray" style="margin-left:4px;">${escapeHtml(item.category)}</span>
               </td>
-              <td>${sourceBadge}</td>
               <td class="${amountClass}">${amountPrefix}${sym} ${fmtNum(item.amount)}</td>
-              <td style="text-align:right;white-space:nowrap;">${actionHtml}</td>
             </tr>
           `;
         }).join('');
-      }
-
-      // 渲染个人任务列表与进度环
-      function renderTasks() {
-        const total = state.tasks.length;
-        const doneCount = state.tasks.filter(t => t.done).length;
-        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-
-        document.getElementById('taskSummarySub').textContent = `已完成 ${doneCount} / ${total} 项任务`;
-        document.getElementById('taskRingPct').textContent = `${pct}%`;
-        const circ = 2 * Math.PI * 18;
-        document.getElementById('taskRingCircle').setAttribute('stroke-dashoffset', String(circ * (1 - pct / 100)));
-
-        document.querySelectorAll('[data-task-status]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.taskStatus === taskStatusFilter);
-        });
-
-        const filtered = state.tasks.filter(t => {
-          if (taskStatusFilter === 'pending' && t.done) return false;
-          if (taskStatusFilter === 'done' && !t.done) return false;
-          if (taskCatFilter !== 'all' && t.category !== taskCatFilter) return false;
-          return true;
-        });
-
-        const container = document.getElementById('taskListContainer');
-        if (filtered.length === 0) {
-          container.innerHTML = `<div class="empty-state">暂无符合条件的任务</div>`;
-          return;
-        }
-
-        const prioBadge = {
-          '高': 'badge-coral',
-          '中': 'badge-amber',
-          '低': 'badge-gray'
-        };
-
-        container.innerHTML = filtered.map(t => `
-          <div class="task-item ${t.done ? 'done' : ''}">
-            <input type="checkbox" class="task-checkbox" data-toggle-task="${t.id}" ${t.done ? 'checked' : ''} aria-label="勾选任务" />
-            <div class="task-content">
-              <div class="task-title">${escapeHtml(t.title)}</div>
-              <div class="task-meta">
-                <span class="badge badge-indigo">${escapeHtml(t.category)}</span>
-                <span class="badge ${prioBadge[t.priority] || 'badge-gray'}">${escapeHtml(t.priority)}优先</span>
-                ${t.dueDate ? `<span class="tabular-nums" style="color:var(--text-muted);margin-left:auto;">${escapeHtml(t.dueDate)}</span>` : ''}
-              </div>
-            </div>
-            <button type="button" class="icon-btn" data-del-task="${t.id}" title="删除任务">✕</button>
-          </div>
-        `).join('');
       }
 
       function renderAll() {
@@ -2028,10 +1512,8 @@
         renderKPIs();
         renderCategoryAnalytics();
         renderExpenseTable();
-        renderTasks();
       }
 
-      // ================= 导出 CSV 报表 =================
       function exportReportCSV() {
         const sym = getCurrSymbol();
         const records = getMonthRecords();
@@ -2040,13 +1522,13 @@
         const bal = totalInc - totalExp;
 
         const rows = [
-          [`个人任务与云端记账报表 (${selectedMonth === 'all' ? '全部月份' : selectedMonth})`],
+          [`个人云端收支报表 (${selectedMonth === 'all' ? '全部月份' : selectedMonth})`],
           ['总收入', `${sym} ${totalInc.toFixed(2)}`],
           ['总支出', `${sym} ${totalExp.toFixed(2)}`],
           ['结余', `${sym} ${bal.toFixed(2)}`],
           [],
-          ['Date', 'Type', 'Merchant', 'Category', 'Amount', 'Currency', 'Source', 'Notes'],
-          ...records.map(e => [e.date, e.type, e.merchant, e.category, e.amount, state.currency, e.source, e.notes || ''])
+          ['Date', 'Type', 'Merchant', 'Category', 'Amount', 'Currency', 'Notes'],
+          ...records.map(e => [e.date, e.type, e.merchant, e.category, e.amount, state.currency, e.notes || ''])
         ];
 
         const csvContent = '\uFEFF' + rows.map(r =>
@@ -2063,13 +1545,6 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         showToast('报表已导出为 CSV', 'ok');
-      }
-
-      // ================= 事件绑定 =================
-      function updateModalCategories(type) {
-        const sel = document.getElementById('mCategory');
-        const list = type === '收入' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES.map(c => c.key);
-        sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
       }
 
       function bindEvents() {
@@ -2104,34 +1579,12 @@
           syncFromGoogleSheets(url, true);
         });
 
-        document.getElementById('refreshSyncBtn').addEventListener('click', () => {
+        const triggerRefresh = () => {
           const url = document.getElementById('csvUrlInput').value.trim() || state.csvUrl;
           syncFromGoogleSheets(url, true);
-        });
-
-        const fileInput = document.getElementById('localCsvFileInput');
-        document.getElementById('importLocalCsvBtn').addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', e => {
-          const file = e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = ev => {
-            try {
-              const records = parseCSVText(ev.target.result);
-              state.cloudExpenses = records;
-              state.hideDemo = true;
-              state.lastSyncTime = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-              saveState();
-              renderAll();
-              showToast(`已成功导入 ${records.length} 条本地 CSV 记录`, 'ok');
-            } catch (err) {
-              setSyncUI('err', '导入失败：' + err.message);
-              showToast(err.message, 'err');
-            }
-          };
-          reader.readAsText(file, 'UTF-8');
-          fileInput.value = '';
-        });
+        };
+        document.getElementById('refreshSyncBtn').addEventListener('click', triggerRefresh);
+        document.getElementById('quickRefreshBtn').addEventListener('click', triggerRefresh);
 
         // 固定底薪行内编辑
         const baseBtn = document.getElementById('baseIncomeBtn');
@@ -2193,7 +1646,7 @@
           });
         });
 
-        // 明细筛选与删除
+        // 明细筛选
         document.getElementById('recordTypeFilter').addEventListener('change', e => {
           recordTypeFilter = e.target.value;
           renderExpenseTable();
@@ -2205,110 +1658,6 @@
         document.getElementById('expenseSearchInput').addEventListener('input', e => {
           expenseSearch = e.target.value;
           renderExpenseTable();
-        });
-        document.getElementById('expenseTableBody').addEventListener('click', e => {
-          const delBtn = e.target.closest('[data-del-manual]');
-          if (!delBtn) return;
-          const id = delBtn.dataset.delManual;
-          state.manualExpenses = state.manualExpenses.filter(x => x.id !== id);
-          saveState();
-          renderAll();
-          showToast('已删除手动记录');
-        });
-
-        // 手动补记弹窗
-        const modal = document.getElementById('manualModal');
-        const closeModal = () => modal.classList.remove('open');
-        document.getElementById('mType').addEventListener('change', e => updateModalCategories(e.target.value));
-        document.getElementById('openManualModalBtn').addEventListener('click', () => {
-          updateModalCategories(document.getElementById('mType').value);
-          modal.classList.add('open');
-          document.getElementById('mMerchant').focus();
-        });
-        document.getElementById('closeManualModalBtn').addEventListener('click', closeModal);
-        document.getElementById('cancelManualBtn').addEventListener('click', closeModal);
-        modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-
-        document.getElementById('manualExpenseForm').addEventListener('submit', e => {
-          e.preventDefault();
-          const type = document.getElementById('mType').value;
-          const date = document.getElementById('mDate').value;
-          const merchant = document.getElementById('mMerchant').value.trim();
-          const category = document.getElementById('mCategory').value;
-          const amount = parseFloat(document.getElementById('mAmount').value);
-          const notes = document.getElementById('mNotes').value.trim();
-          if (!merchant || isNaN(amount) || amount <= 0) return;
-
-          state.manualExpenses.unshift({
-            id: 'manual-' + Date.now(),
-            date,
-            merchant,
-            category,
-            amount,
-            currency: state.currency,
-            notes,
-            type,
-            source: 'manual'
-          });
-          saveState();
-          e.target.reset();
-          document.getElementById('mDate').value = date;
-          updateModalCategories('支出');
-          closeModal();
-          renderAll();
-          showToast(`已添加手动${type}记录`, 'ok');
-        });
-
-        // 个人任务
-        document.getElementById('addTaskForm').addEventListener('submit', e => {
-          e.preventDefault();
-          const titleInp = document.getElementById('taskTitleInput');
-          const title = titleInp.value.trim();
-          if (!title) return;
-          state.tasks.unshift({
-            id: 't-' + Date.now(),
-            title,
-            category: document.getElementById('taskCatInput').value,
-            priority: document.getElementById('taskPrioInput').value,
-            dueDate: document.getElementById('taskDueInput').value,
-            done: false
-          });
-          titleInp.value = '';
-          saveState();
-          renderTasks();
-          showToast('已添加新任务');
-        });
-
-        document.querySelectorAll('[data-task-status]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            taskStatusFilter = btn.dataset.taskStatus;
-            renderTasks();
-          });
-        });
-
-        document.getElementById('taskCatFilter').addEventListener('change', e => {
-          taskCatFilter = e.target.value;
-          renderTasks();
-        });
-
-        document.getElementById('taskListContainer').addEventListener('click', e => {
-          const chk = e.target.closest('[data-toggle-task]');
-          if (chk) {
-            const task = state.tasks.find(t => t.id === chk.dataset.toggleTask);
-            if (task) {
-              task.done = chk.checked;
-              saveState();
-              renderTasks();
-            }
-            return;
-          }
-          const del = e.target.closest('[data-del-task]');
-          if (del) {
-            state.tasks = state.tasks.filter(t => t.id !== del.dataset.delTask);
-            saveState();
-            renderTasks();
-            showToast('已删除任务');
-          }
         });
       }
 
