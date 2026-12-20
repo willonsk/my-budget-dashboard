@@ -1,0 +1,2256 @@
+!DOCTYPE html
+html lang=zh-CN
+head
+  meta charset=UTF-8 
+  meta name=viewport content=width=device-width, initial-scale=1.0 
+  title个人任务与云端自动记账看板title
+  style
+     =========================================
+       1. 设计系统与基础变量 (纯原生零依赖)
+       ========================================= 
+    root {
+      --bg-canvas #F6F7F9;
+      --bg-card #FFFFFF;
+      --bg-subtle #F9FAFB;
+      --bg-hover #F3F4F6;
+      --border-light #E5E7EB;
+      --border-focus #1E3A8A;
+
+      --text-primary #111827;
+      --text-secondary #4B5563;
+      --text-muted #9CA3AF;
+
+      --indigo-900 #1E3A8A;
+      --indigo-700 #1D4ED8;
+      --indigo-600 #2563EB;
+      --indigo-50 #EFF6FF;
+
+      --emerald-600 #059669;
+      --emerald-50 #ECFDF5;
+      --emerald-border #A7F3D0;
+
+      --amber-600 #D97706;
+      --amber-50 #FFFBEB;
+      --amber-border #FDE68A;
+
+      --coral-600 #E11D48;
+      --coral-50 #FFF1F2;
+      --coral-border #FECDD3;
+
+      --radius-sm 8px;
+      --radius-md 12px;
+      --radius-lg 16px;
+      --shadow-card 0 1px 3px rgba(17, 24, 39, 0.04), 0 4px 12px rgba(17, 24, 39, 0.03);
+      --shadow-hover 0 4px 16px rgba(17, 24, 39, 0.07);
+      --font-sans -apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Segoe UI, Roboto, sans-serif;
+    }
+
+     {
+      box-sizing border-box;
+      margin 0;
+      padding 0;
+    }
+
+    body {
+      font-family var(--font-sans);
+      background-color var(--bg-canvas);
+      color var(--text-primary);
+      line-height 1.5;
+      -webkit-font-smoothing antialiased;
+      min-height 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric tabular-nums;
+    }
+
+     隐藏数字输入框上下箭头 
+    input[type=number]-webkit-inner-spin-button,
+    input[type=number]-webkit-outer-spin-button {
+      -webkit-appearance none;
+      margin 0;
+    }
+    input[type=number] {
+      -moz-appearance textfield;
+    }
+
+     滚动条美化 
+    -webkit-scrollbar { width 6px; height 6px; }
+    -webkit-scrollbar-track { background transparent; }
+    -webkit-scrollbar-thumb { background #D1D5DB; border-radius 999px; }
+    -webkit-scrollbar-thumbhover { background #9CA3AF; }
+
+     =========================================
+       2. 顶部导航栏
+       ========================================= 
+    .topbar {
+      position sticky;
+      top 0;
+      z-index 30;
+      background rgba(255, 255, 255, 0.92);
+      backdrop-filter blur(10px);
+      border-bottom 1px solid var(--border-light);
+    }
+
+    .topbar-inner {
+      max-width 1360px;
+      margin 0 auto;
+      padding 12px 20px;
+      display flex;
+      flex-wrap wrap;
+      align-items center;
+      justify-content space-between;
+      gap 12px;
+    }
+
+    .brand {
+      display flex;
+      align-items center;
+      gap 12px;
+    }
+
+    .brand-icon {
+      width 38px;
+      height 38px;
+      border-radius 11px;
+      background linear-gradient(135deg, var(--indigo-900), var(--indigo-600));
+      color #fff;
+      display flex;
+      align-items center;
+      justify-content center;
+      flex-shrink 0;
+      box-shadow 0 2px 8px rgba(30, 58, 138, 0.25);
+    }
+
+    .brand-title {
+      font-size 17px;
+      font-weight 700;
+      letter-spacing -0.01em;
+      color var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size 12px;
+      color var(--text-muted);
+    }
+
+    .toolbar {
+      display flex;
+      flex-wrap wrap;
+      align-items center;
+      gap 8px;
+    }
+
+     通用表单控件与按钮 
+    .select-ctrl, .input-ctrl {
+      height 36px;
+      padding 0 12px;
+      font-size 13px;
+      font-family inherit;
+      color var(--text-primary);
+      background #fff;
+      border 1px solid var(--border-light);
+      border-radius var(--radius-sm);
+      outline none;
+      transition border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .select-ctrlfocus, .input-ctrlfocus {
+      border-color var(--indigo-600);
+      box-shadow 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn {
+      height 36px;
+      padding 0 14px;
+      font-size 13px;
+      font-weight 600;
+      font-family inherit;
+      border-radius var(--radius-sm);
+      border 1px solid transparent;
+      cursor pointer;
+      display inline-flex;
+      align-items center;
+      justify-content center;
+      gap 6px;
+      transition all 0.15s ease;
+      white-space nowrap;
+    }
+
+    .btnactive { transform scale(0.98); }
+
+    .btn-primary {
+      background var(--indigo-900);
+      color #fff;
+    }
+    .btn-primaryhover { background #172E6E; }
+
+    .btn-emerald {
+      background var(--emerald-600);
+      color #fff;
+    }
+    .btn-emeraldhover { background #047857; }
+
+    .btn-outline {
+      background #fff;
+      color var(--text-secondary);
+      border-color var(--border-light);
+    }
+    .btn-outlinehover {
+      background var(--bg-hover);
+      color var(--text-primary);
+    }
+
+    .btn-sm {
+      height 30px;
+      padding 0 10px;
+      font-size 12px;
+    }
+
+     币种切换胶囊 
+    .currency-group {
+      display inline-flex;
+      background var(--bg-canvas);
+      border 1px solid var(--border-light);
+      border-radius var(--radius-sm);
+      padding 2px;
+      height 36px;
+      align-items center;
+    }
+
+    .currency-btn {
+      border none;
+      background transparent;
+      color var(--text-secondary);
+      font-size 12px;
+      font-weight 600;
+      padding 0 9px;
+      height 30px;
+      border-radius 6px;
+      cursor pointer;
+      transition all 0.15s;
+    }
+
+    .currency-btn.active {
+      background #fff;
+      color var(--indigo-900);
+      box-shadow 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+     =========================================
+       3. 主容器与云端同步条
+       ========================================= 
+    .container {
+      max-width 1360px;
+      margin 0 auto;
+      padding 20px;
+      display flex;
+      flex-direction column;
+      gap 20px;
+    }
+
+    .card {
+      background var(--bg-card);
+      border 1px solid var(--border-light);
+      border-radius var(--radius-lg);
+      box-shadow var(--shadow-card);
+    }
+
+     云端同步折叠条 
+    .sync-bar {
+      overflow hidden;
+      border-left 4px solid var(--indigo-900);
+    }
+
+    .sync-header {
+      padding 12px 18px;
+      display flex;
+      flex-wrap wrap;
+      align-items center;
+      justify-content space-between;
+      gap 12px;
+      cursor pointer;
+      user-select none;
+      background #fff;
+      transition background 0.15s;
+    }
+    .sync-headerhover { background var(--bg-subtle); }
+
+    .sync-title-wrap {
+      display flex;
+      align-items center;
+      gap 10px;
+      flex-wrap wrap;
+    }
+
+    .status-dot {
+      width 9px;
+      height 9px;
+      border-radius 50%;
+      background var(--text-muted);
+      flex-shrink 0;
+    }
+    .status-dot.ok { background var(--emerald-600); box-shadow 0 0 0 3px rgba(5, 150, 105, 0.18); }
+    .status-dot.loading { background var(--amber-600); animation pulse 1s infinite; }
+    .status-dot.err { background var(--coral-600); box-shadow 0 0 0 3px rgba(225, 29, 72, 0.18); }
+
+    @keyframes pulse {
+      0%, 100% { opacity 1; }
+      50% { opacity 0.4; }
+    }
+
+    .sync-status-text {
+      font-size 12px;
+      color var(--text-secondary);
+    }
+
+    .sync-body {
+      padding 0 18px 16px 18px;
+      border-top 1px solid var(--border-light);
+      background var(--bg-subtle);
+    }
+    .sync-body.collapsed { display none; }
+
+    .sync-controls {
+      display flex;
+      flex-wrap wrap;
+      gap 8px;
+      padding-top 14px;
+    }
+
+    .sync-url-input {
+      flex 1;
+      min-width 240px;
+    }
+
+    .sync-hint {
+      margin-top 10px;
+      font-size 12px;
+      color var(--text-secondary);
+      display flex;
+      flex-wrap wrap;
+      align-items center;
+      justify-content space-between;
+      gap 8px;
+    }
+
+     =========================================
+       4. 顶部 4 张 KPI 卡片
+       ========================================= 
+    .kpi-grid {
+      display grid;
+      grid-template-columns repeat(4, 1fr);
+      gap 16px;
+    }
+
+    .kpi-card {
+      padding 18px 20px;
+      display flex;
+      flex-direction column;
+      justify-content space-between;
+      transition box-shadow 0.2s;
+    }
+    .kpi-cardhover { box-shadow var(--shadow-hover); }
+
+    .kpi-top {
+      display flex;
+      align-items center;
+      justify-content space-between;
+      gap 8px;
+    }
+
+    .kpi-label {
+      font-size 12px;
+      font-weight 600;
+      color var(--text-secondary);
+      letter-spacing 0.02em;
+    }
+
+    .badge {
+      display inline-flex;
+      align-items center;
+      padding 2px 8px;
+      border-radius 999px;
+      font-size 11px;
+      font-weight 600;
+      white-space nowrap;
+    }
+    .badge-indigo { background var(--indigo-50); color var(--indigo-900); }
+    .badge-emerald { background var(--emerald-50); color var(--emerald-600); border 1px solid var(--emerald-border); }
+    .badge-amber { background var(--amber-50); color var(--amber-600); border 1px solid var(--amber-border); }
+    .badge-coral { background var(--coral-50); color var(--coral-600); border 1px solid var(--coral-border); }
+    .badge-gray { background #F3F4F6; color #4B5563; border 1px solid #E5E7EB; }
+
+    .kpi-value-row {
+      margin-top 10px;
+      display flex;
+      align-items baseline;
+      gap 6px;
+    }
+
+    .kpi-curr {
+      font-size 14px;
+      font-weight 600;
+      color var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size 26px;
+      font-weight 700;
+      letter-spacing -0.02em;
+      color var(--text-primary);
+    }
+
+    .kpi-editable {
+      cursor pointer;
+      padding 2px 6px;
+      margin-left -6px;
+      border-radius 8px;
+      transition background 0.15s;
+    }
+    .kpi-editablehover { background var(--indigo-50); }
+
+    .kpi-inline-input {
+      width 140px;
+      font-size 22px;
+      font-weight 700;
+      padding 2px 8px;
+      border 2px solid var(--indigo-600);
+      border-radius 8px;
+      outline none;
+      color var(--text-primary);
+    }
+
+    .kpi-foot {
+      margin-top 10px;
+      font-size 12px;
+      color var(--text-muted);
+    }
+
+    .text-emerald { color var(--emerald-600) !important; }
+    .text-coral { color var(--coral-600) !important; }
+    .text-amber { color var(--amber-600) !important; }
+
+     =========================================
+       5. 主体双栏布局 (左财务 7  右任务 5)
+       ========================================= 
+    .main-grid {
+      display grid;
+      grid-template-columns minmax(0, 1.55fr) minmax(0, 1fr);
+      gap 20px;
+      align-items start;
+    }
+
+    .col-stack {
+      display flex;
+      flex-direction column;
+      gap 20px;
+    }
+
+    .card-header {
+      padding 16px 20px;
+      border-bottom 1px solid var(--border-light);
+      display flex;
+      flex-wrap wrap;
+      align-items center;
+      justify-content space-between;
+      gap 10px;
+    }
+
+    .card-title {
+      font-size 15px;
+      font-weight 700;
+      color var(--text-primary);
+      display flex;
+      align-items center;
+      gap 8px;
+    }
+
+    .title-accent {
+      width 4px;
+      height 16px;
+      border-radius 4px;
+      background var(--indigo-900);
+      display inline-block;
+    }
+
+    .card-sub {
+      font-size 12px;
+      color var(--text-muted);
+      margin-top 2px;
+    }
+
+     =========================================
+       6. 7大分类 SVG 环形图与预算进度
+       ========================================= 
+    .analytics-body {
+      padding 20px;
+      display grid;
+      grid-template-columns 220px minmax(0, 1fr);
+      gap 24px;
+      align-items center;
+    }
+
+    .donut-wrap {
+      position relative;
+      width 210px;
+      height 210px;
+      margin 0 auto;
+    }
+
+    .donut-svg {
+      width 100%;
+      height 100%;
+      transform rotate(-90deg);
+      overflow visible;
+    }
+
+    .donut-segment {
+      fill none;
+      stroke-width 24;
+      cursor pointer;
+      transition stroke-width 0.2s ease, opacity 0.2s ease;
+    }
+
+    .donut-segmenthover,
+    .donut-segment.active {
+      stroke-width 29;
+    }
+
+    .donut-center {
+      position absolute;
+      inset 0;
+      display flex;
+      flex-direction column;
+      align-items center;
+      justify-content center;
+      pointer-events none;
+      text-align center;
+      padding 24px;
+    }
+
+    .donut-center-label {
+      font-size 12px;
+      font-weight 600;
+      color var(--text-secondary);
+      max-width 110px;
+      overflow hidden;
+      text-overflow ellipsis;
+      white-space nowrap;
+    }
+
+    .donut-center-val {
+      font-size 18px;
+      font-weight 700;
+      color var(--text-primary);
+      margin-top 2px;
+    }
+
+    .donut-center-pct {
+      font-size 11px;
+      color var(--text-muted);
+      margin-top 2px;
+    }
+
+    .cat-list {
+      display flex;
+      flex-direction column;
+      gap 12px;
+    }
+
+    .cat-item {
+      display flex;
+      flex-direction column;
+      gap 5px;
+      padding 4px 6px;
+      border-radius 8px;
+      transition background 0.15s;
+    }
+    .cat-itemhover { background var(--bg-subtle); }
+
+    .cat-row-top {
+      display flex;
+      align-items center;
+      justify-content space-between;
+      gap 8px;
+      font-size 13px;
+    }
+
+    .cat-name-group {
+      display flex;
+      align-items center;
+      gap 8px;
+      font-weight 600;
+    }
+
+    .cat-dot {
+      width 10px;
+      height 10px;
+      border-radius 50%;
+      flex-shrink 0;
+    }
+
+    .cat-nums {
+      display flex;
+      align-items center;
+      gap 4px;
+      font-size 12px;
+      color var(--text-secondary);
+    }
+
+    .limit-edit-btn {
+      border 1px dashed transparent;
+      background transparent;
+      color var(--text-secondary);
+      font-family inherit;
+      font-size 12px;
+      font-weight 600;
+      padding 1px 5px;
+      border-radius 5px;
+      cursor pointer;
+      transition all 0.15s;
+    }
+    .limit-edit-btnhover {
+      border-color var(--indigo-600);
+      background var(--indigo-50);
+      color var(--indigo-900);
+    }
+
+    .limit-inline-input {
+      width 72px;
+      font-size 12px;
+      font-weight 600;
+      padding 1px 5px;
+      border 1.5px solid var(--indigo-600);
+      border-radius 5px;
+      text-align right;
+      outline none;
+    }
+
+    .progress-track {
+      width 100%;
+      height 7px;
+      background #EEF0F3;
+      border-radius 999px;
+      overflow hidden;
+    }
+
+    .progress-fill {
+      height 100%;
+      border-radius 999px;
+      transition width 0.35s ease, background-color 0.2s ease;
+    }
+
+    .cat-row-sub {
+      display flex;
+      justify-content space-between;
+      font-size 11px;
+      color var(--text-muted);
+    }
+
+     =========================================
+       7. 消费明细表
+       ========================================= 
+    .filter-bar {
+      padding 12px 20px;
+      background var(--bg-subtle);
+      border-bottom 1px solid var(--border-light);
+      display flex;
+      flex-wrap wrap;
+      align-items center;
+      gap 8px;
+    }
+
+    .search-input {
+      flex 1;
+      min-width 160px;
+    }
+
+    .table-wrap {
+      width 100%;
+      overflow-x auto;
+      max-height 460px;
+      overflow-y auto;
+    }
+
+    table {
+      width 100%;
+      border-collapse collapse;
+      text-align left;
+      font-size 13px;
+    }
+
+    thead th {
+      position sticky;
+      top 0;
+      background #F9FAFB;
+      padding 10px 14px;
+      font-size 11px;
+      font-weight 600;
+      color var(--text-muted);
+      text-transform uppercase;
+      border-bottom 1px solid var(--border-light);
+      white-space nowrap;
+      z-index 1;
+    }
+
+    tbody td {
+      padding 11px 14px;
+      border-bottom 1px solid #F3F4F6;
+      vertical-align middle;
+    }
+
+    tbody trhover { background #FAFBFC; }
+
+    .merchant-name {
+      font-weight 600;
+      color var(--text-primary);
+    }
+
+    .merchant-note {
+      font-size 11px;
+      color var(--text-muted);
+      margin-top 2px;
+      max-width 220px;
+      overflow hidden;
+      text-overflow ellipsis;
+      white-space nowrap;
+    }
+
+    .amount-cell {
+      font-weight 700;
+      text-align right;
+      white-space nowrap;
+    }
+
+    .icon-btn {
+      background transparent;
+      border none;
+      color var(--text-muted);
+      cursor pointer;
+      padding 4px 6px;
+      border-radius 6px;
+      transition all 0.15s;
+      font-size 12px;
+    }
+    .icon-btnhover {
+      background var(--coral-50);
+      color var(--coral-600);
+    }
+
+    .empty-state {
+      padding 36px 20px;
+      text-align center;
+      color var(--text-muted);
+      font-size 13px;
+    }
+
+     =========================================
+       8. 右栏：个人任务追踪
+       ========================================= 
+    .task-ring-box {
+      display flex;
+      align-items center;
+      gap 12px;
+    }
+
+    .ring-wrap {
+      position relative;
+      width 48px;
+      height 48px;
+      flex-shrink 0;
+    }
+
+    .ring-svg {
+      width 100%;
+      height 100%;
+      transform rotate(-90deg);
+    }
+
+    .ring-pct {
+      position absolute;
+      inset 0;
+      display flex;
+      align-items center;
+      justify-content center;
+      font-size 11px;
+      font-weight 700;
+      color var(--indigo-900);
+    }
+
+    .task-form {
+      padding 14px 18px;
+      background var(--bg-subtle);
+      border-bottom 1px solid var(--border-light);
+      display flex;
+      flex-direction column;
+      gap 10px;
+    }
+
+    .task-form-row {
+      display flex;
+      gap 8px;
+    }
+
+    .task-form-meta {
+      display grid;
+      grid-template-columns repeat(3, 1fr);
+      gap 8px;
+    }
+
+    .task-filters {
+      padding 10px 18px;
+      border-bottom 1px solid var(--border-light);
+      display flex;
+      flex-wrap wrap;
+      align-items center;
+      justify-content space-between;
+      gap 8px;
+    }
+
+    .tab-group {
+      display inline-flex;
+      background var(--bg-canvas);
+      padding 3px;
+      border-radius 8px;
+      gap 2px;
+    }
+
+    .tab-btn {
+      border none;
+      background transparent;
+      padding 4px 10px;
+      font-size 12px;
+      font-weight 600;
+      color var(--text-secondary);
+      border-radius 6px;
+      cursor pointer;
+      transition all 0.15s;
+    }
+    .tab-btn.active {
+      background #fff;
+      color var(--text-primary);
+      box-shadow 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .task-list {
+      padding 14px 18px;
+      display flex;
+      flex-direction column;
+      gap 10px;
+      max-height 540px;
+      overflow-y auto;
+    }
+
+    .task-item {
+      display flex;
+      align-items flex-start;
+      gap 10px;
+      padding 12px;
+      border 1px solid var(--border-light);
+      border-radius var(--radius-md);
+      background #fff;
+      transition all 0.2s ease;
+    }
+    .task-itemhover { border-color #CBD5E1; }
+    .task-item.done {
+      background var(--bg-subtle);
+      opacity 0.68;
+    }
+
+    .task-checkbox {
+      appearance none;
+      -webkit-appearance none;
+      width 18px;
+      height 18px;
+      margin-top 2px;
+      border 1.5px solid #CBD5E1;
+      border-radius 5px;
+      cursor pointer;
+      flex-shrink 0;
+      position relative;
+      transition all 0.15s;
+      background #fff;
+    }
+    .task-checkboxhover { border-color var(--indigo-600); }
+    .task-checkboxchecked {
+      background var(--emerald-600);
+      border-color var(--emerald-600);
+    }
+    .task-checkboxcheckedafter {
+      content ;
+      position absolute;
+      left 5px;
+      top 2px;
+      width 5px;
+      height 9px;
+      border solid #fff;
+      border-width 0 2px 2px 0;
+      transform rotate(45deg);
+    }
+
+    .task-content {
+      flex 1;
+      min-width 0;
+    }
+
+    .task-title {
+      font-size 13.5px;
+      font-weight 600;
+      color var(--text-primary);
+      word-break break-word;
+      transition color 0.15s;
+    }
+    .task-item.done .task-title {
+      text-decoration line-through;
+      color var(--text-muted);
+    }
+
+    .task-meta {
+      display flex;
+      flex-wrap wrap;
+      align-items center;
+      gap 6px;
+      margin-top 6px;
+      font-size 11px;
+    }
+
+     =========================================
+       9. 弹窗与 Toast 提示
+       ========================================= 
+    .modal-backdrop {
+      position fixed;
+      inset 0;
+      z-index 50;
+      background rgba(17, 24, 39, 0.45);
+      backdrop-filter blur(2px);
+      display none;
+      align-items center;
+      justify-content center;
+      padding 16px;
+    }
+    .modal-backdrop.open { display flex; }
+
+    .modal-box {
+      background #fff;
+      border-radius var(--radius-lg);
+      width 100%;
+      max-width 420px;
+      box-shadow 0 20px 40px rgba(0, 0, 0, 0.15);
+      overflow hidden;
+      animation modalIn 0.18s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity 0; transform translateY(10px) scale(0.98); }
+      to { opacity 1; transform translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding 16px 20px;
+      border-bottom 1px solid var(--border-light);
+      display flex;
+      align-items center;
+      justify-content space-between;
+    }
+
+    .modal-body {
+      padding 18px 20px;
+      display flex;
+      flex-direction column;
+      gap 12px;
+    }
+
+    .form-field {
+      display flex;
+      flex-direction column;
+      gap 5px;
+    }
+
+    .form-field label {
+      font-size 12px;
+      font-weight 600;
+      color var(--text-secondary);
+    }
+
+    .modal-footer {
+      padding 14px 20px;
+      border-top 1px solid var(--border-light);
+      background var(--bg-subtle);
+      display flex;
+      justify-content flex-end;
+      gap 8px;
+    }
+
+    .toast-container {
+      position fixed;
+      right 20px;
+      bottom 20px;
+      z-index 60;
+      display flex;
+      flex-direction column;
+      gap 8px;
+      pointer-events none;
+    }
+
+    .toast {
+      background #111827;
+      color #fff;
+      padding 10px 16px;
+      border-radius 10px;
+      font-size 13px;
+      font-weight 500;
+      box-shadow 0 8px 20px rgba(0, 0, 0, 0.18);
+      display flex;
+      align-items center;
+      gap 8px;
+      animation toastIn 0.2s ease-out;
+    }
+    .toast.err { background var(--coral-600); }
+    .toast.ok { background #065F46; }
+
+    @keyframes toastIn {
+      from { opacity 0; transform translateY(12px); }
+      to { opacity 1; transform translateY(0); }
+    }
+
+     =========================================
+       10. 响应式适配 (平板与手机端)
+       ========================================= 
+    @media (max-width 1080px) {
+      .kpi-grid { grid-template-columns repeat(2, 1fr); }
+      .main-grid { grid-template-columns 1fr; }
+    }
+
+    @media (max-width 640px) {
+      .container { padding 12px; gap 14px; }
+      .topbar-inner { padding 10px 14px; }
+      .kpi-grid { grid-template-columns 1fr; gap 12px; }
+      .analytics-body { grid-template-columns 1fr; }
+      .task-form-meta { grid-template-columns 1fr; }
+      .kpi-value { font-size 22px; }
+    }
+  style
+head
+body
+
+  !-- ================= 1. 顶部操作栏 ================= --
+  header class=topbar
+    div class=topbar-inner
+      div class=brand
+        div class=brand-icon aria-hidden=true
+          svg width=20 height=20 viewBox=0 0 24 24 fill=none stroke=currentColor stroke-width=2.2 stroke-linecap=round stroke-linejoin=round
+            path d=M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6
+          svg
+        div
+        div
+          div class=brand-title个人任务与云端自动记账看板div
+          div class=brand-sub零依赖离线可用 · Google Sheets 实时联动div
+        div
+      div
+
+      div class=toolbar
+        !-- 月份筛选 --
+        select id=monthFilter class=select-ctrl tabular-nums aria-label=月份筛选
+          option value=2026-122026-12option
+        select
+
+        !-- 币种切换 --
+        div class=currency-group role=group aria-label=币种切换
+          button type=button class=currency-btn active data-curr=MYRMYRbutton
+          button type=button class=currency-btn data-curr=SGDSGDbutton
+          button type=button class=currency-btn data-curr=USDUSDbutton
+          button type=button class=currency-btn data-curr=CNYCNYbutton
+        div
+
+        !-- 导出报表 --
+        button id=exportCsvBtn type=button class=btn btn-primary
+          svg width=15 height=15 viewBox=0 0 24 24 fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round
+            path d=M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4polyline points=7 10 12 15 17 10line x1=12 y1=15 x2=12 y2=3
+          svg
+          导出当月报表 (CSV)
+        button
+      div
+    div
+  header
+
+  main class=container
+
+    !-- ================= 2. Google Sheets 云端记账同步区 ================= --
+    section class=card sync-bar aria-label=Google Sheets 云端同步
+      div id=syncToggleHeader class=sync-header
+        div class=sync-title-wrap
+          span id=syncDot class=status-dotspan
+          strong style=font-size14px;Google Sheets 云端记账同步strong
+          span id=syncStatusText class=sync-status-text尚未绑定云端链接（当前展示马来西亚本地演示数据）span
+        div
+        span id=syncChevron style=font-size12px;colorvar(--indigo-700);font-weight600;收起 ▲span
+      div
+
+      div id=syncBody class=sync-body
+        div class=sync-controls
+          input id=csvUrlInput type=url class=input-ctrl sync-url-input placeholder=粘贴 Google Sheets「发布到网络」的 .csv 链接 (以 output=csv 结尾) 
+          button id=saveSyncBtn type=button class=btn btn-emerald保存并同步button
+          button id=refreshSyncBtn type=button class=btn btn-outline立即刷新button
+          button id=importLocalCsvBtn type=button class=btn btn-outline title=若沙盒环境限制网络请求，可直接选择导出的 CSV 文件导入本地 CSV 文件button
+          input id=localCsvFileInput type=file accept=.csv,textcsv style=displaynone; 
+        div
+        div class=sync-hint
+          span支持表头：codeDate, Merchant, Category, Amount, Currency, Notescode（自动忽略大小写与 BOM）span
+          span id=demoActionWrapspan
+        div
+      div
+    section
+
+    !-- ================= 3. 核心财务概览 (4 张 KPI 卡片) ================= --
+    section class=kpi-grid aria-label=核心财务概览
+      !-- KPI 1 月度总收入 --
+      div class=card kpi-card
+        div class=kpi-top
+          span class=kpi-label月度总收入span
+          span class=badge badge-indigo点击数字编辑span
+        div
+        div class=kpi-value-row
+          span class=kpi-curr curr-symbolRMspan
+          span id=incomeDisplay class=kpi-value kpi-editable tabular-nums title=点击修改月度总收入12,000span
+          input id=incomeInput type=number min=0 step=100 class=kpi-inline-input tabular-nums style=displaynone; 
+        div
+        div class=kpi-foot本地自动保存 · 用于计算结余与储蓄率div
+      div
+
+      !-- KPI 2 本月总支出 --
+      div class=card kpi-card
+        div class=kpi-top
+          span class=kpi-label id=expenseCardLabel本月总支出span
+          span id=expenseCountBadge class=badge badge-gray tabular-nums0 笔消费span
+        div
+        div class=kpi-value-row
+          span class=kpi-curr curr-symbolRMspan
+          span id=totalExpenseDisplay class=kpi-value tabular-nums0span
+        div
+        div class=kpi-foot tabular-nums id=totalBudgetFoot总预算上限：RM 0div
+      div
+
+      !-- KPI 3 本月结余 --
+      div class=card kpi-card
+        div class=kpi-top
+          span class=kpi-label本月结余span
+          span id=balanceBadge class=badge badge-emerald收支健康span
+        div
+        div class=kpi-value-row
+          span class=kpi-curr curr-symbolRMspan
+          span id=balanceDisplay class=kpi-value text-emerald tabular-nums0span
+        div
+        div class=kpi-foot id=balanceFoot收入减去所选月份总支出div
+      div
+
+      !-- KPI 4 储蓄率 --
+      div class=card kpi-card
+        div class=kpi-top
+          span class=kpi-label储蓄率span
+          span id=savingsBadge class=badge badge-indigo目标 ≥ 30%span
+        div
+        div class=kpi-value-row
+          span id=savingsRateDisplay class=kpi-value tabular-nums0.0%span
+        div
+        div class=kpi-foot id=savingsFoot结余 ÷ 月度总收入 × 100%div
+      div
+    section
+
+    !-- ================= 4. 主体双栏布局 ================= --
+    div class=main-grid
+
+      !-- 左侧主区：财务与记账 --
+      div class=col-stack
+
+        !-- 4a. 7 大 Gemini 分类预算进度与交互式 SVG 环形图 --
+        section class=card
+          div class=card-header
+            div
+              div class=card-titlespan class=title-accentspan7 大分类支出与预算监控div
+              div class=card-sub悬停环形图查看分类占比 · 点击右侧预算上限可直接修改div
+            div
+            span class=badge badge-indigo与 Gemini Schema 同步span
+          div
+
+          div class=analytics-body
+            !-- 纯 SVG 动态环形图 --
+            div class=donut-wrap
+              svg id=donutSvg class=donut-svg viewBox=0 0 180 180 aria-label=支出分类环形图svg
+              div class=donut-center
+                div id=donutCenterLabel class=donut-center-label总支出div
+                div id=donutCenterVal class=donut-center-val tabular-numsRM 0div
+                div id=donutCenterPct class=donut-center-pct tabular-nums100%div
+              div
+            div
+
+            !-- 7 大分类进度条列表 --
+            div id=categoryProgressList class=cat-listdiv
+          div
+        section
+
+        !-- 4b. 消费明细表 --
+        section class=card
+          div class=card-header
+            div
+              div class=card-titlespan class=title-accentspan消费明细账单div
+              div class=card-sub云端同步账单以 Google Sheets 为准 · 支持手动补记div
+            div
+            button id=openManualModalBtn type=button class=btn btn-primary btn-sm+ 手动补记button
+          div
+
+          div class=filter-bar
+            select id=expenseCatFilter class=select-ctrl aria-label=按分类筛选
+              option value=all全部分类option
+              option value=餐饮餐饮option
+              option value=交通交通option
+              option value=购物购物option
+              option value=日用日用option
+              option value=账单账单option
+              option value=娱乐娱乐option
+              option value=其他其他option
+            select
+            input id=expenseSearchInput type=text class=input-ctrl search-input placeholder=搜索商家名称或备注... 
+          div
+
+          div class=table-wrap
+            table
+              thead
+                tr
+                  th日期th
+                  th商家与备注th
+                  th分类th
+                  th来源th
+                  th style=text-alignright;金额th
+                  th style=text-alignright;操作th
+                tr
+              thead
+              tbody id=expenseTableBodytbody
+            table
+          div
+        section
+
+      div
+
+      !-- 右侧区：个人任务追踪 --
+      section class=card
+        div class=card-header
+          div
+            div class=card-titlespan class=title-accentspan个人任务追踪div
+            div class=card-sub id=taskSummarySub已完成 0  0 项任务div
+          div
+          !-- 动态 SVG 圆形完成率进度环 --
+          div class=task-ring-box
+            div class=ring-wrap
+              svg class=ring-svg viewBox=0 0 44 44
+                circle cx=22 cy=22 r=18 fill=none stroke=#E5E7EB stroke-width=4.5circle
+                circle id=taskRingCircle cx=22 cy=22 r=18 fill=none stroke=#059669 stroke-width=4.5
+                  stroke-linecap=round stroke-dasharray=113.1 stroke-dashoffset=113.1
+                  style=transition stroke-dashoffset 0.4s ease;circle
+              svg
+              div id=taskRingPct class=ring-pct tabular-nums0%div
+            div
+          div
+        div
+
+        !-- 快速添加任务表单 --
+        form id=addTaskForm class=task-form
+          div class=task-form-row
+            input id=taskTitleInput type=text class=input-ctrl style=flex1; required placeholder=输入新任务，回车快速添加... 
+            button type=submit class=btn btn-primary添加button
+          div
+          div class=task-form-meta
+            select id=taskCatInput class=select-ctrl
+              option value=工作分类 工作option
+              option value=财务 selected分类 财务option
+              option value=生活分类 生活option
+              option value=健康分类 健康option
+            select
+            select id=taskPrioInput class=select-ctrl
+              option value=高优先级 高option
+              option value=中 selected优先级 中option
+              option value=低优先级 低option
+            select
+            input id=taskDueInput type=date class=input-ctrl tabular-nums value=2026-12-25 
+          div
+        form
+
+        !-- 状态与分类筛选 --
+        div class=task-filters
+          div class=tab-group role=tablist
+            button type=button class=tab-btn active data-task-status=all全部button
+            button type=button class=tab-btn data-task-status=pending待办button
+            button type=button class=tab-btn data-task-status=done已完成button
+          div
+          select id=taskCatFilter class=select-ctrl style=height30px;font-size12px;
+            option value=all全部分类option
+            option value=工作工作option
+            option value=财务财务option
+            option value=生活生活option
+            option value=健康健康option
+          select
+        div
+
+        !-- 任务列表 --
+        div id=taskListContainer class=task-listdiv
+      section
+
+    div
+  main
+
+  !-- ================= 5. 手动补记消费弹窗 ================= --
+  div id=manualModal class=modal-backdrop role=dialog aria-modal=true aria-labelledby=manualModalTitle
+    div class=modal-box
+      div class=modal-header
+        strong id=manualModalTitle style=font-size15px;手动补记消费strong
+        button id=closeManualModalBtn type=button class=icon-btn style=font-size16px;✕button
+      div
+      form id=manualExpenseForm
+        div class=modal-body
+          div class=form-field
+            label for=mDate消费日期label
+            input id=mDate type=date class=input-ctrl tabular-nums required value=2026-12-20 
+          div
+          div class=form-field
+            label for=mMerchant商家  收款方label
+            input id=mMerchant type=text class=input-ctrl required placeholder=例如：Oriental Kopi  PETRONAS 
+          div
+          div style=displaygrid;grid-template-columns1fr 1fr;gap10px;
+            div class=form-field
+              label for=mCategory消费分类label
+              select id=mCategory class=select-ctrl
+                option value=餐饮餐饮option
+                option value=交通交通option
+                option value=购物购物option
+                option value=日用日用option
+                option value=账单账单option
+                option value=娱乐娱乐option
+                option value=其他其他option
+              select
+            div
+            div class=form-field
+              label for=mAmount金额 (span class=curr-symbolRMspan)label
+              input id=mAmount type=number min=0.01 step=0.01 class=input-ctrl tabular-nums required placeholder=0.00 
+            div
+          div
+          div class=form-field
+            label for=mNotes备注（可选）label
+            input id=mNotes type=text class=input-ctrl placeholder=简短记录消费内容 
+          div
+        div
+        div class=modal-footer
+          button id=cancelManualBtn type=button class=btn btn-outline取消button
+          button type=submit class=btn btn-primary保存记录button
+        div
+      form
+    div
+  div
+
+  !-- Toast 轻提示容器 --
+  div id=toastContainer class=toast-containerdiv
+
+  script
+    
+      个人任务与云端自动记账看板 - 纯原生零依赖逻辑
+     
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'wealth_cloud_dashboard_v2';
+
+       币种配置
+      const CURRENCIES = {
+        MYR { symbol 'RM', code 'MYR' },
+        SGD { symbol 'S$', code 'SGD' },
+        USD { symbol '$', code 'USD' },
+        CNY { symbol '¥', code 'CNY' }
+      };
+
+       固定 7 大 Gemini 分类与专属配色
+      const CATEGORIES = [
+        { key '餐饮', color '#1E3A8A' },  深靛蓝
+        { key '交通', color '#0284C7' },  天青蓝
+        { key '购物', color '#7C3AED' },  紫罗兰
+        { key '日用', color '#059669' },  翠绿
+        { key '账单', color '#D97706' },  琥珀
+        { key '娱乐', color '#E11D48' },  珊瑚红
+        { key '其他', color '#6B7280' }   中性灰
+      ];
+      const VALID_CAT_SET = new Set(CATEGORIES.map(c = c.key));
+
+       首次打开内置的马来西亚本地演示数据
+      const DEMO_EXPENSES = [
+        { id 'demo-1', date '2026-12-18', merchant 'Oriental Kopi 华阳茶室', category '餐饮', amount 46.80, currency 'MYR', notes '早餐与咖啡', source 'demo' },
+        { id 'demo-2', date '2026-12-17', merchant 'PETRONAS 油站', category '交通', amount 120.00, currency 'MYR', notes 'RON95 加油', source 'demo' },
+        { id 'demo-3', date '2026-12-15', merchant 'Jaya Grocer', category '日用', amount 238.50, currency 'MYR', notes '生鲜蔬果与日用品', source 'demo' },
+        { id 'demo-4', date '2026-12-12', merchant 'TNB 国家能源 & Unifi', category '账单', amount 345.00, currency 'MYR', notes '12月电费与光纤宽带', source 'demo' },
+        { id 'demo-5', date '2026-12-10', merchant 'Mid Valley 影院与晚餐', category '娱乐', amount 165.00, currency 'MYR', notes '周末电影与聚餐', source 'demo' },
+        { id 'demo-6', date '2026-12-08', merchant 'Uniqlo 1 Utama', category '购物', amount 199.90, currency 'MYR', notes '日常通勤衬衫', source 'demo' }
+      ];
+
+      const DEFAULT_STATE = {
+        currency 'MYR',
+        income 12000,
+        csvUrl '',
+        lastSyncTime '',
+        hideDemo false,
+        budgets {
+          '餐饮' 1800,
+          '交通' 800,
+          '购物' 1000,
+          '日用' 900,
+          '账单' 1500,
+          '娱乐' 600,
+          '其他' 500
+        },
+        cloudExpenses [],
+        manualExpenses [],
+        tasks [
+          { id 't-1', title '核对 12 月信用卡账单并设置自动还款', category '财务', priority '高', dueDate '2026-12-22', done false },
+          { id 't-2', title '测试 iPhone 快捷指令拍照上传收据到 Google Sheets', category '财务', priority '高', dueDate '2026-12-20', done true },
+          { id 't-3', title '完成本周三次健身房力量训练', category '健康', priority '中', dueDate '2026-12-24', done false },
+          { id 't-4', title '整理 Q4 工作总结与新年目标规划', category '工作', priority '中', dueDate '2026-12-28', done false }
+        ]
+      };
+
+       运行时状态
+      let state = loadState();
+      let selectedMonth = '2026-12';
+      let expenseCatFilter = 'all';
+      let expenseSearch = '';
+      let taskStatusFilter = 'all';
+      let taskCatFilter = 'all';
+      let hoveredCategory = null;
+
+       ================= 工具函数 =================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return Object.assign({}, DEFAULT_STATE, parsed, {
+              budgets Object.assign({}, DEFAULT_STATE.budgets, parsed.budgets  {})
+            });
+          }
+        } catch (e) {
+          console.error('读取本地存储失败', e);
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('保存本地存储失败', e);
+        }
+      }
+
+      function getCurrSymbol() {
+        return (CURRENCIES[state.currency]  CURRENCIES.MYR).symbol;
+      }
+
+      function fmtNum(val) {
+        return Number(val  0).toLocaleString('en-US', {
+          minimumFractionDigits 0,
+          maximumFractionDigits 2
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str  '')
+          .replace(&g, '&amp;')
+          .replace(g, '&lt;')
+          .replace(g, '&gt;')
+          .replace(g, '&quot;')
+          .replace('g, '&#39;');
+      }
+
+      function showToast(msg, type = 'normal') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type === 'err'  ' err'  type === 'ok'  ' ok'  '');
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() = {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() = el.remove(), 260);
+        }, 2800);
+      }
+
+       获取当前有效的所有消费记录（云端 + 手动 + 未隐藏时的演示数据）
+      function getAllActiveExpenses() {
+        const list = [];
+        if (!state.hideDemo && state.cloudExpenses.length === 0) {
+          list.push(...DEMO_EXPENSES);
+        }
+        list.push(...state.cloudExpenses);
+        list.push(...state.manualExpenses);
+        return list;
+      }
+
+       按所选月份过滤消费
+      function getMonthExpenses() {
+        const all = getAllActiveExpenses();
+        if (selectedMonth === 'all') return all;
+        return all.filter(item = (item.date  '').slice(0, 7) === selectedMonth);
+      }
+
+       ================= CSV 严格解析器 =================
+      function parseCSVText(text) {
+         去除 UTF-8 BOM
+        const cleanText = text.replace(^uFEFF, '');
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+
+        for (let i = 0; i  cleanText.length; i++) {
+          const ch = cleanText[i];
+          const next = cleanText[i + 1];
+
+          if (inQuotes) {
+            if (ch === '' && next === '') {
+              cell += '';
+              i++;
+            } else if (ch === '') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else {
+            if (ch === '') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cell);
+              cell = '';
+            } else if (ch === 'r' && next === 'n') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+              i++;
+            } else if (ch === 'n'  ch === 'r') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+            } else {
+              cell += ch;
+            }
+          }
+        }
+        if (cell.length  0  row.length  0) {
+          row.push(cell);
+          rows.push(row);
+        }
+
+         过滤完全空行
+        const nonEmptyRows = rows.filter(r = r.some(c = c.trim() !== ''));
+        if (nonEmptyRows.length  2) {
+          throw new Error('CSV 内容为空或仅有表头，未检测到消费记录');
+        }
+
+         解析表头（忽略大小写与首尾空格）
+        const headers = nonEmptyRows[0].map(h = h.trim().toLowerCase());
+        const idxDate = headers.indexOf('date');
+        const idxMerchant = headers.indexOf('merchant');
+        const idxCategory = headers.indexOf('category');
+        const idxAmount = headers.indexOf('amount');
+        const idxCurrency = headers.indexOf('currency');
+        const idxNotes = headers.indexOf('notes');
+
+        if (idxDate === -1  idxAmount === -1) {
+          throw new Error('未识别到必需表头 Date 或 Amount，请检查 Google Sheets 第一行');
+        }
+
+        const parsed = [];
+        for (let r = 1; r  nonEmptyRows.length; r++) {
+          const cols = nonEmptyRows[r];
+          const rawAmount = (cols[idxAmount]  '').trim();
+           提取纯数字（兼容 RM 123.45  1,234.50）
+          const numMatch = rawAmount.replace(,g, '').match(-d+(.d+));
+          const amount = numMatch  parseFloat(numMatch[0])  0;
+          if (isNaN(amount)  amount = 0) continue;
+
+          const rawDate = (cols[idxDate]  '').trim();
+          const normalizedDate = normalizeDate(rawDate);
+          const rawCat = idxCategory !== -1  (cols[idxCategory]  '').trim()  '';
+          const category = VALID_CAT_SET.has(rawCat)  rawCat  '其他';
+
+          parsed.push({
+            id 'cloud-' + r + '-' + Date.now(),
+            date normalizedDate,
+            merchant idxMerchant !== -1  ((cols[idxMerchant]  '').trim()  '未命名商家')  '未命名商家',
+            category,
+            amount,
+            currency idxCurrency !== -1  ((cols[idxCurrency]  '').trim()  state.currency)  state.currency,
+            notes idxNotes !== -1  (cols[idxNotes]  '').trim()  '',
+            source 'cloud'
+          });
+        }
+
+        return parsed;
+      }
+
+       日期标准化为 YYYY-MM-DD
+      function normalizeDate(str) {
+        if (!str) return new Date().toISOString().slice(0, 10);
+        const isoMatch = str.match(^(d{4})[-.](d{1,2})[-.](d{1,2}));
+        if (isoMatch) {
+          return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+        }
+        const dmyMatch = str.match(^(d{1,2})[-.](d{1,2})[-.](d{4}));
+        if (dmyMatch) {
+          return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
+        }
+        return str.slice(0, 10);
+      }
+
+       ================= 云端同步逻辑 =================
+      function setSyncUI(status, text) {
+        const dot = document.getElementById('syncDot');
+        const label = document.getElementById('syncStatusText');
+        dot.className = 'status-dot' + (status  ' ' + status  '');
+        label.textContent = text;
+      }
+
+      async function syncFromGoogleSheets(url, isManualTrigger = false) {
+        const cleanUrl = (url  '').trim();
+        if (!cleanUrl) {
+          if (isManualTrigger) showToast('请先粘贴 Google Sheets 的 CSV 链接', 'err');
+          return;
+        }
+        setSyncUI('loading', '正在同步 Google Sheets 云端账单...');
+
+        try {
+           附加时间戳防止浏览器缓存
+          const fetchUrl = cleanUrl + (cleanUrl.includes('')  '&'  '') + '_t=' + Date.now();
+          const res = await fetch(fetchUrl, { method 'GET', mode 'cors' });
+          if (!res.ok) {
+            throw new Error(`服务器返回 HTTP ${res.status}，请确认表格已“发布到网络”`);
+          }
+          const csvText = await res.text();
+          if (csvText.trim().startsWith('!DOCTYPE')  csvText.trim().startsWith('html')) {
+            throw new Error('链接返回的是网页而非 CSV，请在发布时选择“逗号分隔值 (.csv)”');
+          }
+
+          const records = parseCSVText(csvText);
+          state.csvUrl = cleanUrl;
+          state.cloudExpenses = records;
+          state.hideDemo = true;  同步成功后自动隐藏演示数据
+          state.lastSyncTime = new Date().toLocaleTimeString('zh-CN', { hour12 false });
+          saveState();
+
+          setSyncUI('ok', `上次同步 ${state.lastSyncTime} · 已同步 ${records.length} 条云端账单`);
+          renderAll();
+          if (isManualTrigger) showToast(`同步成功，共拉取 ${records.length} 条账单`, 'ok');
+        } catch (err) {
+          console.error('同步失败', err);
+          const friendlyMsg = err.message.includes('Failed to fetch')
+             '网络请求被拦截（可能受当前预览沙盒限制），请点击右侧「导入本地 CSV 文件」或保存本网页到电脑浏览器打开'
+             err.message;
+          setSyncUI('err', '同步失败：' + friendlyMsg);
+          if (isManualTrigger) showToast('云端同步失败，请查看状态栏提示', 'err');
+        }
+      }
+
+       ================= 渲染函数 =================
+      function renderMonthOptions() {
+        const select = document.getElementById('monthFilter');
+        const months = new Set(['2026-12']);
+        getAllActiveExpenses().forEach(item = {
+          if (item.date && ^d{4}-d{2}.test(item.date)) {
+            months.add(item.date.slice(0, 7));
+          }
+        });
+        const sorted = Array.from(months).sort((a, b) = b.localeCompare(a));
+
+        const prev = selectedMonth;
+        select.innerHTML = sorted.map(m = `option value=${m}${m}option`).join('') +
+          `option value=all全部月份option`;
+
+        if (prev === 'all'  sorted.includes(prev)) {
+          select.value = prev;
+        } else {
+          selectedMonth = sorted[0];
+          select.value = selectedMonth;
+        }
+      }
+
+      function renderSyncBarStatus() {
+        document.getElementById('csvUrlInput').value = state.csvUrl  '';
+        const demoWrap = document.getElementById('demoActionWrap');
+
+        if (state.cloudExpenses.length  0) {
+          setSyncUI('ok', `上次同步 ${state.lastSyncTime  '刚刚'} · 已同步 ${state.cloudExpenses.length} 条云端账单`);
+          demoWrap.innerHTML = '';
+        } else if (!state.hideDemo) {
+          setSyncUI('', '尚未绑定云端链接（当前展示马来西亚本地演示数据）');
+          demoWrap.innerHTML = `button id=clearDemoBtn type=button class=btn btn-outline btn-sm清除演示数据button`;
+          document.getElementById('clearDemoBtn').addEventListener('click', () = {
+            state.hideDemo = true;
+            saveState();
+            renderAll();
+            showToast('已清除演示数据');
+          });
+        } else {
+          setSyncUI('', '尚未绑定云端链接 · 可粘贴 CSV 链接或点击下方手动补记');
+          demoWrap.innerHTML = '';
+        }
+      }
+
+      function renderKPIs() {
+        const sym = getCurrSymbol();
+        document.querySelectorAll('.curr-symbol').forEach(el = el.textContent = sym);
+        document.querySelectorAll('.currency-btn').forEach(btn = {
+          btn.classList.toggle('active', btn.dataset.curr === state.currency);
+        });
+
+        const expenses = getMonthExpenses();
+        const totalExpense = expenses.reduce((s, e) = s + (Number(e.amount)  0), 0);
+        const totalBudget = CATEGORIES.reduce((s, c) = s + (Number(state.budgets[c.key])  0), 0);
+        const income = Number(state.income)  0;
+        const balance = income - totalExpense;
+        const savingsRate = income  0  (balance  income)  100  0;
+
+        document.getElementById('incomeDisplay').textContent = fmtNum(income);
+        document.getElementById('expenseCardLabel').textContent = selectedMonth === 'all'  '累计总支出'  '本月总支出';
+        document.getElementById('expenseCountBadge').textContent = `${expenses.length} 笔消费`;
+        document.getElementById('totalExpenseDisplay').textContent = fmtNum(totalExpense);
+        document.getElementById('totalBudgetFoot').textContent = `总预算上限：${sym} ${fmtNum(totalBudget)}`;
+
+        const balEl = document.getElementById('balanceDisplay');
+        const balBadge = document.getElementById('balanceBadge');
+        balEl.textContent = (balance  0  '-'  '') + fmtNum(Math.abs(balance));
+        if (balance  0) {
+          balEl.className = 'kpi-value text-coral tabular-nums';
+          balBadge.className = 'badge badge-coral';
+          balBadge.textContent = '已超支';
+        } else {
+          balEl.className = 'kpi-value text-emerald tabular-nums';
+          balBadge.className = 'badge badge-emerald';
+          balBadge.textContent = '收支健康';
+        }
+
+        const rateEl = document.getElementById('savingsRateDisplay');
+        rateEl.textContent = `${savingsRate.toFixed(1)}%`;
+        rateEl.className = 'kpi-value tabular-nums ' + (savingsRate  0  'text-coral'  savingsRate = 30  'text-emerald'  '');
+      }
+
+       渲染 7 大分类 SVG 环形图与预算进度条
+      function renderCategoryAnalytics() {
+        const sym = getCurrSymbol();
+        const expenses = getMonthExpenses();
+        const spentMap = {};
+        CATEGORIES.forEach(c = spentMap[c.key] = 0);
+        expenses.forEach(e = {
+          const cat = VALID_CAT_SET.has(e.category)  e.category  '其他';
+          spentMap[cat] += Number(e.amount)  0;
+        });
+
+        const totalExpense = Object.values(spentMap).reduce((a, b) = a + b, 0);
+
+         1. 绘制纯 SVG 环形图
+        const svg = document.getElementById('donutSvg');
+        const r = 68;
+        const circumference = 2  Math.PI  r;
+        let offset = 0;
+
+        if (totalExpense = 0) {
+          svg.innerHTML = `circle cx=90 cy=90 r=${r} fill=none stroke=#E5E7EB stroke-width=24circle`;
+        } else {
+          svg.innerHTML = CATEGORIES.map(cat = {
+            const val = spentMap[cat.key];
+            if (val = 0) return '';
+            const pct = val  totalExpense;
+            const dash = pct  circumference;
+            const segHtml = `
+              circle class=donut-segment ${hoveredCategory === cat.key  'active'  ''}
+                data-cat=${cat.key}
+                cx=90 cy=90 r=${r}
+                stroke=${cat.color}
+                stroke-dasharray=${dash} ${circumference - dash}
+                stroke-dashoffset=${-offset}
+                opacity=${hoveredCategory && hoveredCategory !== cat.key  '0.35'  '1'}
+              circle
+            `;
+            offset += dash;
+            return segHtml;
+          }).join('');
+        }
+
+         更新环形图圆心文字
+        function updateDonutCenter(catKey) {
+          const labelEl = document.getElementById('donutCenterLabel');
+          const valEl = document.getElementById('donutCenterVal');
+          const pctEl = document.getElementById('donutCenterPct');
+          if (!catKey  totalExpense = 0) {
+            labelEl.textContent = '总支出';
+            valEl.textContent = `${sym} ${fmtNum(totalExpense)}`;
+            pctEl.textContent = totalExpense  0  '悬停查看分类'  '暂无支出';
+          } else {
+            const v = spentMap[catKey]  0;
+            const p = ((v  totalExpense)  100).toFixed(1);
+            labelEl.textContent = catKey;
+            valEl.textContent = `${sym} ${fmtNum(v)}`;
+            pctEl.textContent = `占总支出 ${p}%`;
+          }
+        }
+        updateDonutCenter(hoveredCategory);
+
+         绑定环形图悬停事件
+        svg.querySelectorAll('.donut-segment').forEach(seg = {
+          seg.addEventListener('mouseenter', () = {
+            hoveredCategory = seg.dataset.cat;
+            svg.querySelectorAll('.donut-segment').forEach(s = {
+              const isMe = s.dataset.cat === hoveredCategory;
+              s.classList.toggle('active', isMe);
+              s.setAttribute('opacity', isMe  '1'  '0.35');
+            });
+            updateDonutCenter(hoveredCategory);
+          });
+          seg.addEventListener('mouseleave', () = {
+            hoveredCategory = null;
+            svg.querySelectorAll('.donut-segment').forEach(s = {
+              s.classList.remove('active');
+              s.setAttribute('opacity', '1');
+            });
+            updateDonutCenter(null);
+          });
+        });
+
+         2. 渲染右侧 7 大分类预算进度条
+        const listEl = document.getElementById('categoryProgressList');
+        listEl.innerHTML = CATEGORIES.map(cat = {
+          const spent = spentMap[cat.key]  0;
+          const limit = Number(state.budgets[cat.key])  0;
+          const pct = limit  0  (spent  limit)  100  (spent  0  100  0);
+
+          let barColor = '#059669';  75% 翠绿
+          if (pct  100) barColor = '#E11D48';  100% 珊瑚红
+          else if (pct = 75) barColor = '#D97706';  75%-100% 琥珀
+
+          const diff = limit - spent;
+          const statusStr = diff  0
+             `span class=text-coral超支 ${sym} ${fmtNum(Math.abs(diff))}span`
+             `剩余 ${sym} ${fmtNum(diff)}`;
+
+          return `
+            div class=cat-item
+              div class=cat-row-top
+                div class=cat-name-group
+                  span class=cat-dot style=background${cat.color};span
+                  span${cat.key}span
+                div
+                div class=cat-nums tabular-nums
+                  strong style=color${pct  100  'var(--coral-600)'  'var(--text-primary)'};${sym} ${fmtNum(spent)}strong
+                  spanspan
+                  button type=button class=limit-edit-btn tabular-nums data-edit-limit=${cat.key} title=点击修改${cat.key}预算上限
+                    ${fmtNum(limit)}
+                  button
+                div
+              div
+              div class=progress-track
+                div class=progress-fill style=width${Math.min(pct, 100)}%;background${barColor};div
+              div
+              div class=cat-row-sub tabular-nums
+                span已用 ${pct.toFixed(0)}%span
+                span${statusStr}span
+              div
+            div
+          `;
+        }).join('');
+      }
+
+       渲染消费明细表
+      function renderExpenseTable() {
+        const sym = getCurrSymbol();
+        const tbody = document.getElementById('expenseTableBody');
+        const q = expenseSearch.trim().toLowerCase();
+
+        const filtered = getMonthExpenses()
+          .filter(item = {
+            if (expenseCatFilter !== 'all' && item.category !== expenseCatFilter) return false;
+            if (q) {
+              const hay = `${item.merchant  ''} ${item.notes  ''} ${item.category  ''}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) = (b.date  '').localeCompare(a.date  ''));
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `trtd colspan=6 class=empty-state暂无符合条件的消费记录tdtr`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(item = {
+          let sourceBadge = 'span class=badge badge-gray演示数据span';
+          let actionHtml = 'span style=font-size11px;colorvar(--text-muted);演示span';
+
+          if (item.source === 'cloud') {
+            sourceBadge = 'span class=badge badge-emerald云端同步span';
+            actionHtml = 'span style=font-size11px;colorvar(--text-muted); title=请在 Google Sheets 中修改以表格为准span';
+          } else if (item.source === 'manual') {
+            sourceBadge = 'span class=badge badge-indigo手动补记span';
+            actionHtml = `button type=button class=icon-btn data-del-manual=${item.id} title=删除此条记录删除button`;
+          }
+
+          return `
+            tr
+              td class=tabular-nums style=white-spacenowrap;colorvar(--text-secondary);${escapeHtml(item.date)}td
+              td
+                div class=merchant-name${escapeHtml(item.merchant)}div
+                ${item.notes  `div class=merchant-note title=${escapeHtml(item.notes)}${escapeHtml(item.notes)}div`  ''}
+              td
+              tdspan class=badge badge-gray${escapeHtml(item.category)}spantd
+              td${sourceBadge}td
+              td class=amount-cell tabular-nums${sym} ${fmtNum(item.amount)}td
+              td style=text-alignright;white-spacenowrap;${actionHtml}td
+            tr
+          `;
+        }).join('');
+      }
+
+       渲染个人任务列表与进度环
+      function renderTasks() {
+        const total = state.tasks.length;
+        const doneCount = state.tasks.filter(t = t.done).length;
+        const pct = total  0  Math.round((doneCount  total)  100)  0;
+
+        document.getElementById('taskSummarySub').textContent = `已完成 ${doneCount}  ${total} 项任务`;
+        document.getElementById('taskRingPct').textContent = `${pct}%`;
+        const circ = 2  Math.PI  18;  113.097
+        document.getElementById('taskRingCircle').setAttribute('stroke-dashoffset', String(circ  (1 - pct  100)));
+
+        document.querySelectorAll('[data-task-status]').forEach(btn = {
+          btn.classList.toggle('active', btn.dataset.taskStatus === taskStatusFilter);
+        });
+
+        const filtered = state.tasks.filter(t = {
+          if (taskStatusFilter === 'pending' && t.done) return false;
+          if (taskStatusFilter === 'done' && !t.done) return false;
+          if (taskCatFilter !== 'all' && t.category !== taskCatFilter) return false;
+          return true;
+        });
+
+        const container = document.getElementById('taskListContainer');
+        if (filtered.length === 0) {
+          container.innerHTML = `div class=empty-state暂无符合条件的任务div`;
+          return;
+        }
+
+        const prioBadge = {
+          '高' 'badge-coral',
+          '中' 'badge-amber',
+          '低' 'badge-gray'
+        };
+
+        container.innerHTML = filtered.map(t = `
+          div class=task-item ${t.done  'done'  ''}
+            input type=checkbox class=task-checkbox data-toggle-task=${t.id} ${t.done  'checked'  ''} aria-label=勾选任务 
+            div class=task-content
+              div class=task-title${escapeHtml(t.title)}div
+              div class=task-meta
+                span class=badge badge-indigo${escapeHtml(t.category)}span
+                span class=badge ${prioBadge[t.priority]  'badge-gray'}${escapeHtml(t.priority)}优先span
+                ${t.dueDate  `span class=tabular-nums style=colorvar(--text-muted);margin-leftauto;${escapeHtml(t.dueDate)}span`  ''}
+              div
+            div
+            button type=button class=icon-btn data-del-task=${t.id} title=删除任务✕button
+          div
+        `).join('');
+      }
+
+      function renderAll() {
+        renderMonthOptions();
+        renderSyncBarStatus();
+        renderKPIs();
+        renderCategoryAnalytics();
+        renderExpenseTable();
+        renderTasks();
+      }
+
+       ================= 导出 CSV 报表 =================
+      function exportReportCSV() {
+        const sym = getCurrSymbol();
+        const expenses = getMonthExpenses();
+        const totalExp = expenses.reduce((s, e) = s + (Number(e.amount)  0), 0);
+        const bal = (Number(state.income)  0) - totalExp;
+
+        const rows = [
+          [`个人任务与云端记账报表 (${selectedMonth === 'all'  '全部月份'  selectedMonth})`],
+          ['月度总收入', `${sym} ${state.income}`],
+          ['总支出', `${sym} ${totalExp.toFixed(2)}`],
+          ['结余', `${sym} ${bal.toFixed(2)}`],
+          [],
+          ['Date', 'Merchant', 'Category', 'Amount', 'Currency', 'Source', 'Notes'],
+          ...expenses.map(e = [e.date, e.merchant, e.category, e.amount, state.currency, e.source, e.notes  ''])
+        ];
+
+        const csvContent = 'uFEFF' + rows.map(r =
+          r.map(c = `${String(c  '').replace(g, '')}`).join(',')
+        ).join('n');
+
+        const blob = new Blob([csvContent], { type 'textcsv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `记账报表_${selectedMonth}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('报表已导出为 CSV', 'ok');
+      }
+
+       ================= 事件绑定 =================
+      function bindEvents() {
+         顶部月份与币种
+        document.getElementById('monthFilter').addEventListener('change', e = {
+          selectedMonth = e.target.value;
+          renderKPIs();
+          renderCategoryAnalytics();
+          renderExpenseTable();
+        });
+
+        document.querySelectorAll('.currency-btn').forEach(btn = {
+          btn.addEventListener('click', () = {
+            state.currency = btn.dataset.curr;
+            saveState();
+            renderKPIs();
+            renderCategoryAnalytics();
+            renderExpenseTable();
+          });
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', exportReportCSV);
+
+         云端同步条折叠展开
+        document.getElementById('syncToggleHeader').addEventListener('click', () = {
+          const body = document.getElementById('syncBody');
+          const chev = document.getElementById('syncChevron');
+          const isCollapsed = body.classList.toggle('collapsed');
+          chev.textContent = isCollapsed  '展开 ▼'  '收起 ▲';
+        });
+
+        document.getElementById('saveSyncBtn').addEventListener('click', () = {
+          const url = document.getElementById('csvUrlInput').value.trim();
+          syncFromGoogleSheets(url, true);
+        });
+
+        document.getElementById('refreshSyncBtn').addEventListener('click', () = {
+          const url = document.getElementById('csvUrlInput').value.trim()  state.csvUrl;
+          syncFromGoogleSheets(url, true);
+        });
+
+         备用：导入本地 CSV 文件
+        const fileInput = document.getElementById('localCsvFileInput');
+        document.getElementById('importLocalCsvBtn').addEventListener('click', () = fileInput.click());
+        fileInput.addEventListener('change', e = {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev = {
+            try {
+              const records = parseCSVText(ev.target.result);
+              state.cloudExpenses = records;
+              state.hideDemo = true;
+              state.lastSyncTime = new Date().toLocaleTimeString('zh-CN', { hour12 false });
+              saveState();
+              renderAll();
+              showToast(`已成功导入 ${records.length} 条本地 CSV 记录`, 'ok');
+            } catch (err) {
+              setSyncUI('err', '导入失败：' + err.message);
+              showToast(err.message, 'err');
+            }
+          };
+          reader.readAsText(file, 'UTF-8');
+          fileInput.value = '';
+        });
+
+         月度总收入行内编辑
+        const incomeDisp = document.getElementById('incomeDisplay');
+        const incomeInp = document.getElementById('incomeInput');
+        incomeDisp.addEventListener('click', () = {
+          incomeInp.value = state.income;
+          incomeDisp.style.display = 'none';
+          incomeInp.style.display = 'inline-block';
+          incomeInp.focus();
+          incomeInp.select();
+        });
+        function commitIncome() {
+          const v = parseFloat(incomeInp.value);
+          if (!isNaN(v) && v = 0) {
+            state.income = v;
+            saveState();
+            renderKPIs();
+          }
+          incomeInp.style.display = 'none';
+          incomeDisp.style.display = 'inline';
+        }
+        incomeInp.addEventListener('blur', commitIncome);
+        incomeInp.addEventListener('keydown', e = {
+          if (e.key === 'Enter') incomeInp.blur();
+          if (e.key === 'Escape') {
+            incomeInp.style.display = 'none';
+            incomeDisp.style.display = 'inline';
+          }
+        });
+
+         7 大分类预算上限行内编辑（事件委托）
+        document.getElementById('categoryProgressList').addEventListener('click', e = {
+          const btn = e.target.closest('[data-edit-limit]');
+          if (!btn) return;
+          const catKey = btn.dataset.editLimit;
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '0';
+          input.step = '50';
+          input.className = 'limit-inline-input tabular-nums';
+          input.value = state.budgets[catKey]  0;
+          btn.replaceWith(input);
+          input.focus();
+          input.select();
+
+          const commit = () = {
+            const val = parseFloat(input.value);
+            if (!isNaN(val) && val = 0) {
+              state.budgets[catKey] = val;
+              saveState();
+            }
+            renderKPIs();
+            renderCategoryAnalytics();
+          };
+          input.addEventListener('blur', commit);
+          input.addEventListener('keydown', ev = {
+            if (ev.key === 'Enter') input.blur();
+            if (ev.key === 'Escape') renderCategoryAnalytics();
+          });
+        });
+
+         消费明细筛选与删除
+        document.getElementById('expenseCatFilter').addEventListener('change', e = {
+          expenseCatFilter = e.target.value;
+          renderExpenseTable();
+        });
+        document.getElementById('expenseSearchInput').addEventListener('input', e = {
+          expenseSearch = e.target.value;
+          renderExpenseTable();
+        });
+        document.getElementById('expenseTableBody').addEventListener('click', e = {
+          const delBtn = e.target.closest('[data-del-manual]');
+          if (!delBtn) return;
+          const id = delBtn.dataset.delManual;
+          state.manualExpenses = state.manualExpenses.filter(x = x.id !== id);
+          saveState();
+          renderAll();
+          showToast('已删除手动记录');
+        });
+
+         手动补记弹窗
+        const modal = document.getElementById('manualModal');
+        const closeModal = () = modal.classList.remove('open');
+        document.getElementById('openManualModalBtn').addEventListener('click', () = {
+          modal.classList.add('open');
+          document.getElementById('mMerchant').focus();
+        });
+        document.getElementById('closeManualModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelManualBtn').addEventListener('click', closeModal);
+        modal.addEventListener('click', e = { if (e.target === modal) closeModal(); });
+
+        document.getElementById('manualExpenseForm').addEventListener('submit', e = {
+          e.preventDefault();
+          const date = document.getElementById('mDate').value;
+          const merchant = document.getElementById('mMerchant').value.trim();
+          const category = document.getElementById('mCategory').value;
+          const amount = parseFloat(document.getElementById('mAmount').value);
+          const notes = document.getElementById('mNotes').value.trim();
+          if (!merchant  isNaN(amount)  amount = 0) return;
+
+          state.manualExpenses.unshift({
+            id 'manual-' + Date.now(),
+            date,
+            merchant,
+            category,
+            amount,
+            currency state.currency,
+            notes,
+            source 'manual'
+          });
+          saveState();
+          e.target.reset();
+          document.getElementById('mDate').value = date;
+          closeModal();
+          renderAll();
+          showToast('已添加手动消费记录', 'ok');
+        });
+
+         个人任务添加、筛选、勾选与删除
+        document.getElementById('addTaskForm').addEventListener('submit', e = {
+          e.preventDefault();
+          const titleInp = document.getElementById('taskTitleInput');
+          const title = titleInp.value.trim();
+          if (!title) return;
+          state.tasks.unshift({
+            id 't-' + Date.now(),
+            title,
+            category document.getElementById('taskCatInput').value,
+            priority document.getElementById('taskPrioInput').value,
+            dueDate document.getElementById('taskDueInput').value,
+            done false
+          });
+          titleInp.value = '';
+          saveState();
+          renderTasks();
+          showToast('已添加新任务');
+        });
+
+        document.querySelectorAll('[data-task-status]').forEach(btn = {
+          btn.addEventListener('click', () = {
+            taskStatusFilter = btn.dataset.taskStatus;
+            renderTasks();
+          });
+        });
+
+        document.getElementById('taskCatFilter').addEventListener('change', e = {
+          taskCatFilter = e.target.value;
+          renderTasks();
+        });
+
+        document.getElementById('taskListContainer').addEventListener('click', e = {
+          const chk = e.target.closest('[data-toggle-task]');
+          if (chk) {
+            const task = state.tasks.find(t = t.id === chk.dataset.toggleTask);
+            if (task) {
+              task.done = chk.checked;
+              saveState();
+              renderTasks();
+            }
+            return;
+          }
+          const del = e.target.closest('[data-del-task]');
+          if (del) {
+            state.tasks = state.tasks.filter(t = t.id !== del.dataset.delTask);
+            saveState();
+            renderTasks();
+            showToast('已删除任务');
+          }
+        });
+      }
+
+       启动初始化
+      window.addEventListener('DOMContentLoaded', () = {
+        bindEvents();
+        renderAll();
+         若已保存云端链接，打开时自动静默刷新
+        if (state.csvUrl) {
+          syncFromGoogleSheets(state.csvUrl, false);
+        }
+      });
+    })();
+  script
+body
+html
